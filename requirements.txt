@@ -1,0 +1,16 @@
+mcp[cli]
+httpx>=0.24.0
+ddgs
+tavily-python
+crawl4ai
+python-dotenv
+trafilatura>=1.5.0
+playwright>=1.50.0
+pillow>=10.0.0
+pydantic>=2.13.4
+faiss-cpu>=1.8.0
+numpy>=1.26
+networkx>=3.0
+rich>=13.0.0
+lxml>=5.2
+lxml-html-clean>=0.1
