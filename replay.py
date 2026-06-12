@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -96,8 +97,19 @@ def _final_answer(states: list[NodeState]) -> str:
         except json.JSONDecodeError:
             parsed = None
         if isinstance(parsed, dict) and isinstance(parsed.get("comparison_table"), list):
-            return _markdown_table(parsed["comparison_table"])
+            return _comparison_answer(parsed["comparison_table"])
     return answer if isinstance(answer, str) and answer.strip() else "(empty formatter output)"
+
+
+def _comparison_answer(rows: list[dict[str, Any]]) -> str:
+    return "\n\n".join(
+        part
+        for part in [
+            _markdown_table(_rows_with_recommendation_verdict(rows)),
+            _recommendation_verdict(rows),
+        ]
+        if part
+    )
 
 
 def _markdown_table(rows: list[dict[str, Any]]) -> str:
@@ -111,6 +123,118 @@ def _markdown_table(rows: list[dict[str, Any]]) -> str:
     for row in rows:
         lines.append("| " + " | ".join(str(row.get(header, "")) for header in headers) + " |")
     return "\n".join(lines)
+
+
+def _find_header(headers: list[str], *needles: str) -> str | None:
+    for header in headers:
+        normalized = header.lower().replace("_", " ").replace("-", " ")
+        if any(needle in normalized for needle in needles):
+            return header
+    return None
+
+
+def _parse_number(value: Any) -> float | None:
+    if isinstance(value, (int, float)):
+        return float(value)
+    if not isinstance(value, str):
+        return None
+    match = re.search(r"\d+(?:,\d{2,3})*(?:\.\d+)?|\d+(?:\.\d+)?", value)
+    if not match:
+        return None
+    try:
+        return float(match.group(0).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _rank_rows(rows: list[dict[str, Any]]) -> tuple[int | None, str | None, str | None]:
+    if not rows:
+        return None, None, None
+    headers = list(rows[0])
+    rating_key = _find_header(headers, "rating", "review score", "score")
+    price_key = _find_header(headers, "price", "cost", "amount")
+    scored = []
+    for index, row in enumerate(rows):
+        rating = _parse_number(row.get(rating_key)) if rating_key else None
+        price = _parse_number(row.get(price_key)) if price_key else None
+        scored.append((index, rating, price))
+
+    valid_ratings = [entry for entry in scored if entry[1] is not None and entry[1] > 0]
+    if valid_ratings:
+        best = sorted(valid_ratings, key=lambda entry: (-entry[1], entry[2] if entry[2] is not None else float("inf")))[0]
+        return best[0], rating_key, price_key
+
+    priced = [entry for entry in scored if entry[2] is not None]
+    if priced:
+        best = sorted(priced, key=lambda entry: entry[2])[0]
+        return best[0], rating_key, price_key
+
+    return None, rating_key, price_key
+
+
+def _rows_with_recommendation_verdict(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not rows or not all(isinstance(row, dict) for row in rows):
+        return rows
+    best_index, rating_key, price_key = _rank_rows(rows)
+    if not rating_key and not price_key:
+        return rows
+    verdict_key = "Recommendation Verdict"
+    if verdict_key in rows[0]:
+        return rows
+    has_positive_rating = any(
+        (_parse_number(row.get(rating_key)) or 0) > 0 for row in rows
+    ) if rating_key else False
+    enriched = []
+    for index, row in enumerate(rows):
+        verdict = "Comparable option"
+        if index == best_index and has_positive_rating:
+            verdict = "Recommended: highest rating"
+        elif index == best_index:
+            verdict = "Tentative pick: ratings unavailable; lowest price"
+        elif rating_key and (_parse_number(row.get(rating_key)) or 0) <= 0:
+            verdict = "No rating verdict available"
+        elif has_positive_rating:
+            verdict = "Lower rating than recommendation"
+        enriched.append({**row, verdict_key: verdict})
+    return enriched
+
+
+def _recommendation_verdict(rows: list[dict[str, Any]]) -> str:
+    if not rows or not all(isinstance(row, dict) for row in rows):
+        return ""
+    best_index, rating_key, price_key = _rank_rows(rows)
+    if best_index is None:
+        return ""
+    headers = list(rows[0])
+    title_key = _find_header(headers, "title", "name", "model", "item", "product") or headers[0]
+    best = rows[best_index]
+    best_name = str(best.get(title_key, "the top option"))
+    rating_values = [
+        _parse_number(row.get(rating_key)) for row in rows
+    ] if rating_key else []
+    has_positive_rating = any((value or 0) > 0 for value in rating_values)
+    if has_positive_rating:
+        rating = best.get(rating_key, "available rating")
+        return (
+            "### Recommendation Verdict\n"
+            f"- Recommended: {best_name} based on the strongest available rating ({rating}), "
+            "using price as a tie-breaker."
+        )
+    if rating_key:
+        return (
+            "### Recommendation Verdict\n"
+            f"- Rating verdict: source ratings are zero or unavailable for all compared rows, "
+            f"so no rating-based winner can be claimed.\n"
+            f"- Tentative pick: {best_name} based on the lowest available price; rerun with "
+            "products that expose customer ratings if rating must decide the final recommendation."
+        )
+    if price_key:
+        return (
+            "### Recommendation Verdict\n"
+            f"- Tentative pick: {best_name} based on the lowest available price; no rating field "
+            "was available for a rating-based verdict."
+        )
+    return ""
 
 
 def _planner_dag(session_id: str) -> str:

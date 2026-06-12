@@ -105,3 +105,29 @@ def test_format_replay_includes_assignment_sections(tmp_path, monkeypatch):
     assert "turn_01_dom.txt" in report
     assert "A One" in report
     assert "## Architecture Note" in report
+
+
+def test_comparison_answer_adds_rating_aware_recommendation():
+    answer = replay._comparison_answer(
+        [
+            {"Title": "A", "Price": "₹70,000", "Rating": "4.1"},
+            {"Title": "B", "Price": "₹65,000", "Rating": "4.6"},
+            {"Title": "C", "Price": "₹60,000", "Rating": "0"},
+        ]
+    )
+
+    assert "Recommendation Verdict" in answer
+    assert "Recommended: highest rating" in answer
+    assert "Recommended: B based on the strongest available rating (4.6)" in answer
+
+
+def test_comparison_answer_calls_out_missing_rating_verdict():
+    answer = replay._comparison_answer(
+        [
+            {"Title": "A", "Price": "₹70,000", "Rating": "0"},
+            {"Title": "B", "Price": "₹65,000", "Rating": "0"},
+        ]
+    )
+
+    assert "Rating verdict: source ratings are zero or unavailable" in answer
+    assert "Tentative pick: B based on the lowest available price" in answer
