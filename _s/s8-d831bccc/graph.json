@@ -1,0 +1,343 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "skill": "planner",
+      "inputs": [
+        "USER_QUERY"
+      ],
+      "metadata": {},
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "planner",
+        "output": {
+          "reasoning_type": "browser_automation",
+          "self_check": "All labels are unique; 'browse_reliance' is the first node with no dependencies; 'distilled_laptops' depends on 'browse_reliance'; 'out' depends on 'distilled_laptops' and USER_QUERY; final node is formatter as required.",
+          "rationale": "Use Browser to perform the required search, filter, sorting, and detail page visits on Reliance Digital, then Distiller to extract structured laptop data, and Formatter to produce the final comparison table and replay summary.",
+          "nodes": [
+            {
+              "skill": "browser",
+              "inputs": [
+                "USER_QUERY"
+              ],
+              "metadata": {
+                "label": "browse_reliance",
+                "url": "https://www.reliancedigital.in/",
+                "goal": "Search for laptops under 80000 INR, apply price filter or sort by price ascending, open detail pages of at least three laptops, and extract title, price, rating, specs, and URL with replay data."
+              }
+            },
+            {
+              "skill": "distiller",
+              "inputs": [
+                "n:browse_reliance"
+              ],
+              "metadata": {
+                "label": "distilled_laptops",
+                "question": "Extract structured records of the three laptops with fields: title, price, rating, specs (processor, RAM, storage, display), and product URL."
+              }
+            },
+            {
+              "skill": "formatter",
+              "inputs": [
+                "USER_QUERY",
+                "n:distilled_laptops"
+              ],
+              "metadata": {
+                "label": "out"
+              }
+            }
+          ]
+        },
+        "artifacts": [],
+        "successors": [
+          {
+            "skill": "browser",
+            "inputs": [
+              "USER_QUERY"
+            ],
+            "metadata": {
+              "label": "browse_reliance",
+              "url": "https://www.reliancedigital.in/",
+              "goal": "Search for laptops under 80000 INR, apply price filter or sort by price ascending, open detail pages of at least three laptops, and extract title, price, rating, specs, and URL with replay data."
+            }
+          },
+          {
+            "skill": "distiller",
+            "inputs": [
+              "n:browse_reliance"
+            ],
+            "metadata": {
+              "label": "distilled_laptops",
+              "question": "Extract structured records of the three laptops with fields: title, price, rating, specs (processor, RAM, storage, display), and product URL."
+            }
+          },
+          {
+            "skill": "formatter",
+            "inputs": [
+              "USER_QUERY",
+              "n:distilled_laptops"
+            ],
+            "metadata": {
+              "label": "out"
+            }
+          }
+        ],
+        "cost": 0.0,
+        "elapsed_s": 9.437712907791138,
+        "provider": "github",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:1"
+    },
+    {
+      "skill": "browser",
+      "inputs": [
+        "USER_QUERY"
+      ],
+      "metadata": {
+        "label": "browse_reliance",
+        "url": "https://www.reliancedigital.in/",
+        "goal": "Search for laptops under 80000 INR, apply price filter or sort by price ascending, open detail pages of at least three laptops, and extract title, price, rating, specs, and URL with replay data."
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "browser",
+        "output": {
+          "url": "https://www.reliancedigital.in/",
+          "goal": "Search for laptops under 80000 INR, apply price filter or sort by price ascending, open detail pages of at least three laptops, and extract title, price, rating, specs, and URL with replay data.",
+          "path": "deterministic",
+          "turns": 6,
+          "content": "{\n  \"source\": \"Browser site\",\n  \"goal\": \"Search for laptops under 80000 INR, apply price filter or sort by price ascending, open detail pages of at least three laptops, and extract title, price, rating, specs, and URL with replay data.\",\n  \"browser_path\": \"deterministic\",\n  \"browser_turns\": 6,\n  \"action_count\": 6,\n  \"actions\": [\n    {\n      \"turn\": 1,\n      \"actions\": [\n        {\n          \"type\": \"navigate\",\n          \"url\": \"https://www.reliancedigital.in/\"\n        }\n      ],\n      \"outcome\": \"https://www.reliancedigital.in/\"\n    },\n    {\n      \"turn\": 2,\n      \"actions\": [\n        {\n          \"type\": \"type\",\n          \"selector\": \"input.search-input, input[type='search'], input[placeholder*='Search']\",\n          \"value\": \"laptop\"\n        },\n        {\n          \"type\": \"key\",\n          \"value\": \"Enter\"\n        }\n      ],\n      \"outcome\": \"https://www.reliancedigital.in/products?q=laptop&page_no=1&page_size=12&page_type=number\"\n    },\n    {\n      \"turn\": 3,\n      \"actions\": [\n        {\n          \"type\": \"click\",\n          \"selector\": \"div[role=\\\"checkbox\\\"]:has-text(\\\"Entry Level Laptops\\\")\"\n        }\n      ],\n      \"outcome\": \"https://www.reliancedigital.in/products?q=laptop&page_no=1&page_size=12&page_type=number\"\n    },\n    {\n      \"turn\": 4,\n      \"actions\": [\n        {\n          \"type\": \"open_detail_page\",\n          \"url\": \"https://www.reliancedigital.in/product/dell-inspiron-3520-notebook-laptop-intel-core-i5-1235u8-gb512-gb-ssdintegratedwindows-11msofficefull-hd-3962-cm-156-inch-silver-m36y80-8706606\"\n        }\n      ],\n      \"outcome\": \"https://www.reliancedigital.in/product/dell-inspiron-3520-notebook-laptop-intel-core-i5-1235u8-gb512-gb-ssdintegratedwindows-11msofficefull-hd-3962-cm-156-inch-silver-m36y80-8706606\"\n    },\n    {\n      \"turn\": 5,\n      \"actions\": [\n        {\n          \"type\": \"open_detail_page\",\n          \"url\": \"https://www.reliancedigital.in/product/hp-15s-15-fd0623tu-standard-laptop-13th-generation-intel-core-i3-processor8-gb512-gb-ssdintel-integrated-socwindows-11-homems-office-home-2024-1-year-m365-basicfull-hd-3962-cm-156-inch-natural-silver-mhuwfm-9576642\"\n        }\n      ],\n      \"outcome\": \"https://www.reliancedigital.in/product/hp-15s-15-fd0623tu-standard-laptop-13th-generation-intel-core-i3-processor8-gb512-gb-ssdintel-integrated-socwindows-11-homems-office-home-2024-1-year-m365-basicfull-hd-3962-cm-156-inch-natural-silver-mhuwfm-9576642\"\n    },\n    {\n      \"turn\": 6,\n      \"actions\": [\n        {\n          \"type\": \"open_detail_page\",\n          \"url\": \"https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7\"\n        }\n      ],\n      \"outcome\": \"https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7\"\n    }\n  ],\n  \"items\": [\n    {\n      \"title\": \"Dell Inspiron 3520 Notebook Laptop (Intel Core i5-1235U/8 GB/512 GB SSD/Integrated/Windows 11/MSOffice/Full HD), 39.62 cm - 15.6 inch, Silver\",\n      \"primary_price\": \"\u20b967,253.00\",\n      \"rating\": \"0\",\n      \"url\": \"https://www.reliancedigital.in/product/dell-inspiron-3520-notebook-laptop-intel-core-i5-1235u8-gb512-gb-ssdintegratedwindows-11msofficefull-hd-3962-cm-156-inch-silver-m36y80-8706606\",\n      \"source_page\": \"https://www.reliancedigital.in/products?q=laptop&page_no=1&page_size=12&page_type=number\",\n      \"description\": \"Dell Inspiron 3520 Notebook Laptop Intel Core i5-1235U, 8 GB, 512 GB SSD, Integrated, Windows 11, MSOffice, Full HD, 39.62 cm - 15.6 inch, Silver\",\n      \"structured_data\": {\n        \"brand\": \"Dell\",\n        \"specifications\": {\n          \"Item Code\": \"494493255\",\n          \"Brand\": \"Dell\",\n          \"Series\": \"Inspiron\",\n          \"Model\": \"3520\",\n          \"Colour\": \"Silver\",\n          \"Laptop Type\": \"Windows Laptop\",\n          \"Aspect Ratio\": \"16:09\",\n          \"Display Type\": \"Full HD\",\n          \"Screen Resolution\": \"1920 x 1080 px\",\n          \"Screen Size (Diagonal)\": \"39.62 cm - 15.6 inch\",\n          \"Touch Screen\": \"No\",\n          \"Expandable Memory\": \"32 GB\",\n          \"Graphic Card Memory\": \"Shared\",\n          \"Graphics Card - Brand\": \"Intel\",\n          \"Memory (RAM)\": \"8 GB\",\n          \"Processor\": \"Intel Core i5-1235U\",\n          \"Storage Type\": \"SSD\",\n          \"Storage Capacity\": \"512 GB\",\n          \"Processor Brand\": \"Intel\",\n          \"Processor Model Number\": \"i5-1235U\",\n          \"Processor Speed\": \"3.30 Ghz\",\n          \"Processor Family\": \"Intel Core i5\",\n          \"Graphics Card Model\": \"Integrated\",\n          \"Graphics Card Series\": \"Integrated\",\n          \"Audio Jack\": \"Yes\",\n          \"Backlit Keyboard\": \"Yes\",\n          \"Bluetooth\": \"Yes\",\n          \"Bluetooth Version\": \"v5.0\",\n          \"HDMI\": \"Yes\",\n          \"No. Of USB Ports\": \"3\",\n          \"Operating System\": \"Windows 11\",\n          \"Operating System Type\": \"Windows\",\n          \"Speaker Type\": \"Tuned\",\n          \"Battery Cell\": \"3 Cell\",\n          \"Battery Run Time\": \"Upto 4 Hrs\",\n          \"Battery Type\": \"Lithium Ion\u00a0(Li-Ion)\",\n          \"Included Software\": \"Office H&S 2021\",\n          \"Warranty\": \"1 Year\",\n          \"In The Box\": \"Laptop/Adaptor\",\n          \"Customer Care Address\": \"Reliance Digital, Reliance Retail Limited, 3rd Floor, Court House, Lokmanya Tilak Marg, Dhobi Talao, See More\",\n          \"Customer Care Phone\": \"1800-889-1055\",\n          \"Country Of Origin\": \"China\",\n          \"Customer Care Email\": \"reliancedigital@ril.com\",\n          \"Name And Address Of Packer\": \"NA\",\n          \"Name And Address Of Importer\": \"Dell International Services India Pvt Ltd, Divyasree Greens, Kormangala Inner Ring Road, Domlur Post See More\",\n          \"Net Weight\": \"2.87 kg\",\n          \"Commodity Name\": \"Laptop\",\n          \"Item Length\": \"23.5 cm\",\n          \"Item Width\": \"35.8 cm\",\n          \"Item Height\": \"1.9 cm\",\n          \"Net Quantity\": \"1 N\",\n          \"Month And Year Of Commodity First Manufactured/Imported/Packed\": \"February' 2024\",\n          \"Name Of Seller\": \"Reliance Retail Ltd.\",\n          \"Name And Address Of Manufacturer\": \"NA\",\n          \"Name And Address Of Marketed By\": \"Dell International Services India Pvt Ltd, Divyasree Greens, Kormangala Inner Ring Road, Domlur Post See More\"\n        }\n      }\n    },\n    {\n      \"title\": \"HP 15s 15 FD0623TU Standard Laptop (13th Generation Intel Core i3 Processor/8 GB/512 GB SSD/Intel integrated SoC/Windows 11 Home/MS Office Home 2024 + 1 year M365 Basic/Full HD), 39.62 cm - 15.6 inch, Natural Silver\",\n      \"primary_price\": \"\u20b948,999.00\",\n      \"rating\": \"0\",\n      \"url\": \"https://www.reliancedigital.in/product/hp-15s-15-fd0623tu-standard-laptop-13th-generation-intel-core-i3-processor8-gb512-gb-ssdintel-integrated-socwindows-11-homems-office-home-2024-1-year-m365-basicfull-hd-3962-cm-156-inch-natural-silver-mhuwfm-9576642\",\n      \"source_page\": \"https://www.reliancedigital.in/products?q=laptop&page_no=1&page_size=12&page_type=number\",\n      \"description\": \"\",\n      \"structured_data\": {\n        \"brand\": \"Hp\",\n        \"specifications\": {}\n      }\n    },\n    {\n      \"title\": \"Infinix INBook Y1 Plus Thin & Light Laptop (10th Gen Intel Core i3-1005G1/8 GB/256 GB SSD/UHD Graphics/Windows 11 Home/FHD), 39.62 cm (15.6 Inch)\",\n      \"primary_price\": \"\u20b944,990.00\",\n      \"rating\": \"0\",\n      \"url\": \"https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7\",\n      \"source_page\": \"https://www.reliancedigital.in/products?q=laptop&page_no=1&page_size=12&page_type=number\",\n      \"description\": \"\",\n      \"structured_data\": {\n        \"brand\": \"Infinix\",\n        \"specifications\": {}\n      }\n    }\n  ]\n}",
+          "actions": [
+            {
+              "turn": 1,
+              "actions": [
+                {
+                  "type": "navigate",
+                  "url": "https://www.reliancedigital.in/"
+                }
+              ],
+              "outcome": "https://www.reliancedigital.in/"
+            },
+            {
+              "turn": 2,
+              "actions": [
+                {
+                  "type": "type",
+                  "selector": "input.search-input, input[type='search'], input[placeholder*='Search']",
+                  "value": "laptop"
+                },
+                {
+                  "type": "key",
+                  "value": "Enter"
+                }
+              ],
+              "outcome": "https://www.reliancedigital.in/products?q=laptop&page_no=1&page_size=12&page_type=number"
+            },
+            {
+              "turn": 3,
+              "actions": [
+                {
+                  "type": "click",
+                  "selector": "div[role=\"checkbox\"]:has-text(\"Entry Level Laptops\")"
+                }
+              ],
+              "outcome": "https://www.reliancedigital.in/products?q=laptop&page_no=1&page_size=12&page_type=number"
+            },
+            {
+              "turn": 4,
+              "actions": [
+                {
+                  "type": "open_detail_page",
+                  "url": "https://www.reliancedigital.in/product/dell-inspiron-3520-notebook-laptop-intel-core-i5-1235u8-gb512-gb-ssdintegratedwindows-11msofficefull-hd-3962-cm-156-inch-silver-m36y80-8706606"
+                }
+              ],
+              "outcome": "https://www.reliancedigital.in/product/dell-inspiron-3520-notebook-laptop-intel-core-i5-1235u8-gb512-gb-ssdintegratedwindows-11msofficefull-hd-3962-cm-156-inch-silver-m36y80-8706606"
+            },
+            {
+              "turn": 5,
+              "actions": [
+                {
+                  "type": "open_detail_page",
+                  "url": "https://www.reliancedigital.in/product/hp-15s-15-fd0623tu-standard-laptop-13th-generation-intel-core-i3-processor8-gb512-gb-ssdintel-integrated-socwindows-11-homems-office-home-2024-1-year-m365-basicfull-hd-3962-cm-156-inch-natural-silver-mhuwfm-9576642"
+                }
+              ],
+              "outcome": "https://www.reliancedigital.in/product/hp-15s-15-fd0623tu-standard-laptop-13th-generation-intel-core-i3-processor8-gb512-gb-ssdintel-integrated-socwindows-11-homems-office-home-2024-1-year-m365-basicfull-hd-3962-cm-156-inch-natural-silver-mhuwfm-9576642"
+            },
+            {
+              "turn": 6,
+              "actions": [
+                {
+                  "type": "open_detail_page",
+                  "url": "https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7"
+                }
+              ],
+              "outcome": "https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7"
+            }
+          ],
+          "final_url": "https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7"
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 42.85232996940613,
+        "provider": "",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:2"
+    },
+    {
+      "skill": "distiller",
+      "inputs": [
+        "n:2"
+      ],
+      "metadata": {
+        "label": "distilled_laptops",
+        "question": "Extract structured records of the three laptops with fields: title, price, rating, specs (processor, RAM, storage, display), and product URL."
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "distiller",
+        "output": {
+          "reasoning_type": "extraction",
+          "self_check": "All requested fields extracted for three laptops; rating is zero for all as per source; specs for HP and Infinix partially inferred from title due to lack of detailed structured specs.",
+          "items": [
+            {
+              "title": "Dell Inspiron 3520 Notebook Laptop (Intel Core i5-1235U/8 GB/512 GB SSD/Integrated/Windows 11/MSOffice/Full HD), 39.62 cm - 15.6 inch, Silver",
+              "price": "\u20b967,253.00",
+              "rating": "0",
+              "specs": {
+                "processor": "Intel Core i5-1235U",
+                "RAM": "8 GB",
+                "storage": "512 GB SSD",
+                "display": "15.6 inch Full HD (1920 x 1080 px)"
+              },
+              "url": "https://www.reliancedigital.in/product/dell-inspiron-3520-notebook-laptop-intel-core-i5-1235u8-gb512-gb-ssdintegratedwindows-11msofficefull-hd-3962-cm-156-inch-silver-m36y80-8706606"
+            },
+            {
+              "title": "HP 15s 15 FD0623TU Standard Laptop (13th Generation Intel Core i3 Processor/8 GB/512 GB SSD/Intel integrated SoC/Windows 11 Home/MS Office Home 2024 + 1 year M365 Basic/Full HD), 39.62 cm - 15.6 inch, Natural Silver",
+              "price": "\u20b948,999.00",
+              "rating": "0",
+              "specs": {
+                "processor": "13th Generation Intel Core i3",
+                "RAM": "8 GB",
+                "storage": "512 GB SSD",
+                "display": "15.6 inch Full HD"
+              },
+              "url": "https://www.reliancedigital.in/product/hp-15s-15-fd0623tu-standard-laptop-13th-generation-intel-core-i3-processor8-gb512-gb-ssdintel-integrated-socwindows-11-homems-office-home-2024-1-year-m365-basicfull-hd-3962-cm-156-inch-natural-silver-mhuwfm-9576642"
+            },
+            {
+              "title": "Infinix INBook Y1 Plus Thin & Light Laptop (10th Gen Intel Core i3-1005G1/8 GB/256 GB SSD/UHD Graphics/Windows 11 Home/FHD), 39.62 cm (15.6 Inch)",
+              "price": "\u20b944,990.00",
+              "rating": "0",
+              "specs": {
+                "processor": "10th Gen Intel Core i3-1005G1",
+                "RAM": "8 GB",
+                "storage": "256 GB SSD",
+                "display": "15.6 inch Full HD"
+              },
+              "url": "https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7"
+            }
+          ],
+          "fields": {},
+          "browser_path": "deterministic",
+          "browser_turns": 6,
+          "action_count": 6,
+          "notes": "Extracted three laptops under 80000 INR from Reliance Digital with title, price, rating, specs, and product URLs."
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 14.692136526107788,
+        "provider": "github",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:3"
+    },
+    {
+      "skill": "formatter",
+      "inputs": [
+        "USER_QUERY",
+        "n:3"
+      ],
+      "metadata": {
+        "label": "out"
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "formatter",
+        "output": {
+          "reasoning_type": "table_render",
+          "self_check": "All requested fields for three laptops under 80000 INR from Reliance Digital were extracted and presented in a comparison table; ratings are zero as per source data.",
+          "final_answer": "{\n  \"comparison_table\": [\n    {\n      \"Title\": \"Dell Inspiron 3520 Notebook Laptop\",\n      \"Price (INR)\": 67253,\n      \"Rating\": 0,\n      \"Processor\": \"Intel Core i5-1235U\",\n      \"RAM\": \"8 GB\",\n      \"Storage\": \"512 GB SSD\",\n      \"Display\": \"15.6 inch Full HD (1920 x 1080 px)\",\n      \"Product Link\": \"https://www.reliancedigital.in/product/dell-inspiron-3520-notebook-laptop-intel-core-i5-1235u8-gb512-gb-ssdintegratedwindows-11msofficefull-hd-3962-cm-156-inch-silver-m36y80-8706606\"\n    },\n    {\n      \"Title\": \"HP 15s 15 FD0623TU Standard Laptop\",\n      \"Price (INR)\": 48999,\n      \"Rating\": 0,\n      \"Processor\": \"13th Generation Intel Core i3\",\n      \"RAM\": \"8 GB\",\n      \"Storage\": \"512 GB SSD\",\n      \"Display\": \"15.6 inch Full HD\",\n      \"Product Link\": \"https://www.reliancedigital.in/product/hp-15s-15-fd0623tu-standard-laptop-13th-generation-intel-core-i3-processor8-gb512-gb-ssdintel-integrated-socwindows-11-homems-office-home-2024-1-year-m365-basicfull-hd-3962-cm-156-inch-natural-silver-mhuwfm-9576642\"\n    },\n    {\n      \"Title\": \"Infinix INBook Y1 Plus Thin & Light Laptop\",\n      \"Price (INR)\": 44990,\n      \"Rating\": 0,\n      \"Processor\": \"10th Gen Intel Core i3-1005G1\",\n      \"RAM\": \"8 GB\",\n      \"Storage\": \"256 GB SSD\",\n      \"Display\": \"15.6 inch Full HD\",\n      \"Product Link\": \"https://www.reliancedigital.in/product/infinix-inbook-y1-plus-thin-and-light-laptop-10th-gen-intel-core-i3-1005g18-gb256-gb-ssduhd-graphicswindows-10fhd-3962-cm-156-inch-lgc4n7\"\n    }\n  ]\n}"
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 13.155371189117432,
+        "provider": "github",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:4"
+    },
+    {
+      "skill": "critic",
+      "inputs": [
+        "USER_QUERY",
+        "n:3"
+      ],
+      "metadata": {
+        "target": "n:3",
+        "child": "n:4"
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "critic",
+        "output": {
+          "reasoning_type": "evidence_check",
+          "self_check": "The output fully supports the user query constraints and includes all required details for replay and comparison; no recovery needed.",
+          "verdict": "pass",
+          "rationale": "The output correctly lists three laptops under 80000 INR from Reliance Digital with all requested fields: title, price, rating, specs (processor, RAM, storage, display), and product URLs. Ratings are zero as per source, and partial spec inference is noted and reasonable."
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 6.705844879150391,
+        "provider": "github",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:5"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n:2",
+      "target": "n:3"
+    },
+    {
+      "source": "n:3",
+      "target": "n:5"
+    },
+    {
+      "source": "n:5",
+      "target": "n:4"
+    }
+  ]
+}

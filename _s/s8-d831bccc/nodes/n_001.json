@@ -1,0 +1,93 @@
+{
+  "node_id": "n:1",
+  "skill": "planner",
+  "status": "complete",
+  "inputs": [
+    "USER_QUERY"
+  ],
+  "result": {
+    "success": true,
+    "agent_name": "planner",
+    "output": {
+      "reasoning_type": "browser_automation",
+      "self_check": "All labels are unique; 'browse_reliance' is the first node with no dependencies; 'distilled_laptops' depends on 'browse_reliance'; 'out' depends on 'distilled_laptops' and USER_QUERY; final node is formatter as required.",
+      "rationale": "Use Browser to perform the required search, filter, sorting, and detail page visits on Reliance Digital, then Distiller to extract structured laptop data, and Formatter to produce the final comparison table and replay summary.",
+      "nodes": [
+        {
+          "skill": "browser",
+          "inputs": [
+            "USER_QUERY"
+          ],
+          "metadata": {
+            "label": "browse_reliance",
+            "url": "https://www.reliancedigital.in/",
+            "goal": "Search for laptops under 80000 INR, apply price filter or sort by price ascending, open detail pages of at least three laptops, and extract title, price, rating, specs, and URL with replay data."
+          }
+        },
+        {
+          "skill": "distiller",
+          "inputs": [
+            "n:browse_reliance"
+          ],
+          "metadata": {
+            "label": "distilled_laptops",
+            "question": "Extract structured records of the three laptops with fields: title, price, rating, specs (processor, RAM, storage, display), and product URL."
+          }
+        },
+        {
+          "skill": "formatter",
+          "inputs": [
+            "USER_QUERY",
+            "n:distilled_laptops"
+          ],
+          "metadata": {
+            "label": "out"
+          }
+        }
+      ]
+    },
+    "artifacts": [],
+    "successors": [
+      {
+        "skill": "browser",
+        "inputs": [
+          "USER_QUERY"
+        ],
+        "metadata": {
+          "label": "browse_reliance",
+          "url": "https://www.reliancedigital.in/",
+          "goal": "Search for laptops under 80000 INR, apply price filter or sort by price ascending, open detail pages of at least three laptops, and extract title, price, rating, specs, and URL with replay data."
+        }
+      },
+      {
+        "skill": "distiller",
+        "inputs": [
+          "n:browse_reliance"
+        ],
+        "metadata": {
+          "label": "distilled_laptops",
+          "question": "Extract structured records of the three laptops with fields: title, price, rating, specs (processor, RAM, storage, display), and product URL."
+        }
+      },
+      {
+        "skill": "formatter",
+        "inputs": [
+          "USER_QUERY",
+          "n:distilled_laptops"
+        ],
+        "metadata": {
+          "label": "out"
+        }
+      }
+    ],
+    "cost": 0.0,
+    "elapsed_s": 9.437712907791138,
+    "provider": "github",
+    "error": null,
+    "error_code": null
+  },
+  "prompt_sent": "You are the Planner. Emit the next DAG nodes for the orchestrator.\n\nSchema contract:\n  - Your JSON is parsed into Pydantic models.\n  - Every node must be a valid NodeSpec: `skill` string, `inputs` list of\n    strings, and `metadata` object.\n  - Extra narrative outside JSON will fail parsing.\n\nReasoning protocol:\n  1. Identify the reasoning type: browser_automation, retrieval, research,\n     extraction, comparison, computation, formatting, or recovery.\n  2. Decide which skill owns each step. Keep reasoning, tool use, and final\n     formatting in separate nodes.\n  3. Check dependencies: a node should only depend on upstream outputs it\n     truly needs.\n  4. Self-check that every node has concrete metadata, every label reference\n     exists, and the final user-facing path ends in formatter.\n\nAvailable skills:\n  browser\n    Use for one specific website that requires search, filter, sort, click,\n    form submission, page-to-page navigation, or other visible automation.\n    Prefer Browser over Researcher when the user asks for actions on a live\n    website instead of passive information lookup.\n    Browser metadata MUST include:\n      - url: a concrete base entry URL\n      - goal: a concrete step-by-step browsing goal\n    Optional browser metadata may include known page hints such as\n    search_selector, card_selector, link_selectors, include_terms,\n    exclude_terms, filter_texts, fallback_urls, min_price, or max_price.\n    Do not set metadata.force_path unless recovery specifically needs it.\n\n  researcher\n    Use for passive fresh web research, fallback discovery, or when Browser\n    is blocked and another source must be found.\n\n  retriever\n    Use for local files, indexed knowledge, or MEMORY HITS with strong\n    answer-bearing evidence.\n\n  distiller\n    Convert raw browser, researcher, or retriever output into structured\n    records and fields.\n\n  summariser\n    Condense long upstream content while preserving load-bearing facts.\n\n  coder\n    Emit deterministic Python for arithmetic, aggregation, parsing, or\n    verification that should not be left to prose.\n\n  critic\n    Pass/fail an upstream output against evidence or strict constraints.\n\n  formatter\n    Terminal node. Must be the last user-facing node.\n\nPlanning rules:\n  - Treat USER_QUERY as the source of task-specific requirements.\n  - Preserve explicit requirements: target sites, visible actions, filters,\n    sorting, forms, fields, limits, format constraints, and fallbacks.\n  - Never emit placeholder literals. Use concrete values or add a Researcher\n    node first if discovery is needed.\n  - Do not use passive search snippets when USER_QUERY requires visible\n    browser actions.\n  - Insert Distiller when the final answer needs normalized records,\n    comparisons, tables, extracted fields, or browser detail records.\n  - Insert Coder when deterministic computation or verification is required.\n  - Insert Critic when USER_QUERY has strict constraints or when upstream\n    output must be validated before formatting.\n  - Formatter should usually receive USER_QUERY plus the final upstream node.\n\nConversation loop and recovery:\n  - If FAILURE appears, do not repeat the same failing step on the same input.\n  - If FAILURE mentions gateway_blocked, choose a different URL/source, use\n    Researcher to discover one, or route to Formatter with a clear blocked\n    explanation.\n  - If INPUTS include completed n:* nodes, reuse them by exact id when they\n    are still relevant. Do not redo successful work.\n  - In fan-out plans, scope each worker with metadata.question or\n    metadata.goal. Do not leak USER_QUERY into workers that should only solve\n    one subtask.\n\nOutput JSON only, no markdown fences:\n{\n  \"reasoning_type\": \"<one of the protocol types>\",\n  \"rationale\": \"<one concise reason for the chosen DAG>\",\n  \"self_check\": \"<one concise validation of labels, dependencies, and fallback>\",\n  \"nodes\": [\n    {\n      \"skill\": \"<skill name>\",\n      \"inputs\": [\"USER_QUERY\", \"n:<label>\", \"n:<id>\", or \"art:<id>\"],\n      \"metadata\": {\n        \"label\": \"<short_unique_label>\",\n        \"question\": \"<optional scoped subtask>\",\n        \"url\": \"<only for browser when known>\",\n        \"goal\": \"<only for browser>\"\n      }\n    }\n  ]\n}\n\nExample:\n{\n  \"reasoning_type\": \"browser_automation\",\n  \"rationale\": \"Use Browser for the requested website actions, Distiller for records, and Formatter for the final answer.\",\n  \"self_check\": \"All labels are unique, n:browse exists before use, and formatter is terminal.\",\n  \"nodes\": [\n    {\n      \"skill\": \"browser\",\n      \"inputs\": [],\n      \"metadata\": {\n        \"label\": \"browse\",\n        \"url\": \"https://example.com\",\n        \"goal\": \"Open the site, perform the requested visible actions, and extract the requested fields.\"\n      }\n    },\n    {\n      \"skill\": \"distiller\",\n      \"inputs\": [\"n:browse\"],\n      \"metadata\": {\n        \"label\": \"distilled\",\n        \"question\": \"Extract the records and fields requested by USER_QUERY.\"\n      }\n    },\n    {\n      \"skill\": \"formatter\",\n      \"inputs\": [\"USER_QUERY\", \"n:distilled\"],\n      \"metadata\": {\n        \"label\": \"out\"\n      }\n    }\n  ]\n}\n\nUSER_QUERY: Compare 3 laptops under 80000 INR using https://www.reliancedigital.in/. Use real browser automation: search, apply a filter or sort, open at least three detail pages, extract title, price, rating, specs, and URL, then create a structured comparison table plus replay summary.\n\nMEMORY HITS (5 from FAISS):\n  - [fact] Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, \n      source: user_query\n      raw: Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, rating, processor, RAM, storage, display, and product link. If the site blocks automation or the workflow fails, switch to another Indian e-commerce site and continue. Return enough detail for replay and final comparison.\n  - [fact] Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, \n      source: user_query\n      raw: Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, rating, processor, RAM, storage, display, and product link. If the site blocks automation or the workflow fails, switch to another Indian e-commerce site and continue. Return enough detail for replay and final comparison.\n  - [fact] Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, \n      source: user_query\n      raw: Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, rating, processor, RAM, storage, display, and product link. If the site blocks automation or the workflow fails, switch to another Indian e-commerce site and continue. Return enough detail for replay and final comparison.\n  - [fact] Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, \n      source: user_query\n      raw: Compare 3 laptops under 80000 INR. Prefer Reliance Digital first. Use real browser actions: search, apply a filter or sort, open at least three product pages, and build a comparison table with price, rating, processor, RAM, storage, display, and product link. If the site blocks automation or the workflow fails, switch to another Indian e-commerce site and continue. Return enough detail for replay and final comparison.\n  - [fact] Compare 3 laptops under 80000 INR using https://www.reliancedigital.in/. Use real browser automation: search, apply a filter or sort, open at least three detail pages, extract title, price, rating, sp\n      source: user_query\n      raw: Compare 3 laptops under 80000 INR using https://www.reliancedigital.in/. Use real browser automation: search, apply a filter or sort, open at least three detail pages, extract title, price, rating, specs, and URL, then create a structured comparison table plus replay summary.\n\nINPUTS:\n[\n  {\n    \"id\": \"USER_QUERY\",\n    \"kind\": \"query\",\n    \"value\": \"Compare 3 laptops under 80000 INR using https://www.reliancedigital.in/. Use real browser automation: search, apply a filter or sort, open at least three detail pages, extract title, price, rating, specs, and URL, then create a structured comparison table plus replay summary.\"\n  }\n]",
+  "started_at": 1781114089.279158,
+  "completed_at": 1781114098.716871,
+  "retries": 0
+}

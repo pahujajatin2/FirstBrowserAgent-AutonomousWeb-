@@ -1,0 +1,1 @@
+Compare 3 laptops under 80000 INR using https://www.reliancedigital.in/. Use real browser automation: search, apply a filter or sort, open at least three detail pages, extract title, price, rating, specs, and URL, then create a structured comparison table plus replay summary.
