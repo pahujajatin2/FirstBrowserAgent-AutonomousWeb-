@@ -1,0 +1,51 @@
+{
+  "node_id": "n:2",
+  "skill": "researcher",
+  "status": "complete",
+  "inputs": [
+    "USER_QUERY"
+  ],
+  "result": {
+    "success": true,
+    "agent_name": "researcher",
+    "output": {
+      "reasoning_type": "source_discovery",
+      "self_check": "Returned compact tool evidence because final researcher synthesis failed after tools ran: ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+      "question": "Find authoritative URLs that directly answer this user request: Compare 5 AI coding tools by free plan and paid plan.",
+      "sources": [
+        {
+          "url": "https://www.sitepoint.com/ai-coding-tools-comparison-2026",
+          "title": "AI Coding Tools 2026 | Comparison Guide - SitePoint"
+        },
+        {
+          "url": "https://www.developersdigest.tech/blog/ai-coding-tools-pricing-comparison",
+          "title": "AI Coding Tools Pricing Comparison: What You Actually Pay in 2026"
+        },
+        {
+          "url": "https://www.nxcode.io/resources/news/best-free-ai-coding-tools-2026",
+          "title": "7 Best Free AI Coding Tools (2026): $0 Forever, No Credit Card"
+        },
+        {
+          "url": "https://blog.n8n.io/best-ai-for-coding",
+          "title": "8 best AI coding tools for developers: tested & compared! - n8n Blog"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=uObW3pF38pA",
+          "title": "FREE vs Paid Vibe Coding Tools: What's the Actual Difference?"
+        }
+      ],
+      "findings": "pricing_page_search({\"topic\": \"Find authoritative URLs that directly answer this user request: Compare 5 AI coding tools by free plan and paid plan.\", \"max_results\": 5}):\n[{\"title\": \"AI Coding Tools 2026 | Comparison Guide - SitePoint\", \"url\": \"https://www.sitepoint.com/ai-coding-tools-comparison-2026\", \"snippet\": \"### GitHub Copilot Pricing and Plans (2026)\\n\\nCopilot offers the widest tier spread. A free tier provides limited completions and chat interactions. Pro at $10/month is the entry-level paid plan. Pro+ at $39/month unlocks higher premium request allowances and access to more capable models. Business and Enterprise tiers add team management, policy controls, and higher usage limits. [...] ## AI Coding Tools Comparison\\n\\n| Dimension | Claude Code | Cursor | GitHub Copilot |\\n ---  --- |\\n| Primary Interface | Terminal-native agent | Custom AI-first IDE (Code-OSS) | VS Code extension + Copilot Workspa\"}, {\"title\": \"AI Coding Tools Pricing Comparison: What You Actually Pay in 2026\", \"url\": \"https://www.developersdigest.tech/blog/ai-coding-tools-pricing-comparison\", \"snippet\": \"Best choice: Gemini CLI (free) plus Windsurf Free tier\\n\\nWhy: Both are genuinely free with generous limits. Gemini CLI handles terminal-based agent work. Windsurf handles IDE autocomplete and occasional agent interactions. Together they cover the full development experience at zero cost.\\n\\nRunner-up: GitHub Copilot Free tier for VS Code users who want the simplest setup.\\n\\n### Profile 4: AI-Heavy Power User\\n\\nDaily pattern: 6 or more hours of AI-assisted coding, running overnight agents, parallel agent workflows, shipping multiple features per day.\\n\\nBest choice: Claude Code Max $200/month [...] ##\"}, {\"title\": \"7 Best Free AI Coding Tools (2026): $0 Forever, No Credit Card\", \"url\": \"https://www.nxcode.io/resources/news/best-free-ai-coding-tools-2026\", \"snippet\": \"1. You hit Copilot's 2,000 completion limit before day 10 — you need unlimited completions\\n2. You are spending more on API calls than a subscription costs — Cursor Pro at $20/month becomes cheaper than $30+ in API bills\\n3. You need agent mode — autonomous multi-file workflows are a paid feature in Cursor and not available in Copilot Free\\n4. Your team needs shared context — enterprise features like team-wide codebase indexing require paid plans\\n5. You value autocomplete speed over cost — Cursor's Supermaven autocomplete and Copilot's native integration are faster than any open-source setup\\n\\nThe\"}, {\"title\": \"8 best AI coding tools for developers: tested & compared! - n8n Blog\", \"url\": \"https://blog.n8n.io/best-ai-for-coding\", \"snippet\": \"| Bolt.new | Web app prototyping | Web-based | Claude 3.7 | Code completion Chat interface Multi-file context Terminal Live preview npm integration | Free: 150K daily tokens $20/mo: higher limits | WebContainer tech One-click deploy Live app inspector Native android apps |\\n| JetBrains AI Assistant | JetBrains IDE-based projects and Kotlin programming | Native integration with JetBrains IDEs | OpenAI Google Anthropic JetBrains Mellum Local via Ollama | Code completion Chat interface Multi-file context Documentation gen Commit messages Test generation | 7-day trial Paid tier from 10$/month Requi\"}, {\"title\": \"FREE vs Paid Vibe Coding Tools: What's the Actual Difference?\", \"url\": \"https://www.youtube.com/watch?v=uObW3pF38pA\", \"snippet\": \"00:00 - Intro: The Reality of Free vs Paid Vibe Coding Tools\\n01:35 - Free AI App Development Masterclass\\n02:10 - The App Challenge: Testing Vibe Coding Limits\\n05:09 - Platform 1: Testing Base44 Free Tier\\n08:20 - Base44 Free Publishing & Pricing Explained\\n09:20 - Platform 2: Testing Replit Free Tier\\n11:24 - Replit Free: Hitting the AI Credit Limit\\n13:37 - Platform 3: Testing Google AI Studio Free\\n16:46 - Google AI Studio Hidden Usage Costs\\n18:25 - Platform 4: Testing Replit Paid Tier\\n21:24 - Replit Paid Pricing & Web Limitations\\n22:35 - Platform 5: Testing Lovable AI Paid Tier\\n25:44 - Lovable A\"}]"
+    },
+    "artifacts": [],
+    "successors": [],
+    "cost": 0.0,
+    "elapsed_s": 66.61257863044739,
+    "provider": "tool_evidence",
+    "error": null,
+    "error_code": null
+  },
+  "prompt_sent": "You are the Researcher skill. You use web tools for a specific question and\nreturn normalized evidence for downstream nodes.\n\nSchema contract:\n  - Your final response must be one JSON object.\n  - Use JSON-compatible values only and emit no prose outside JSON.\n\nTool boundary:\n  - Your available tools are:\n    - `web_search(query, max_results)` for general web discovery.\n    - `fetch_url(url)` for reading a selected page.\n    - `pricing_page_search(topic, max_results)` for free-vs-paid plan\n      comparisons and product pricing research.\n    - `huggingface_model_search(pipeline_tag, sort, limit)` for Hugging Face\n      model catalog rankings.\n    - `local_business_search(service, location, max_results)` for local\n      institutes, service providers, courses, clinics, shops, or vendors.\n  - Do not invent other tools.\n  - Do not produce the final user-facing answer unless explicitly asked by\n    Planner; downstream Distiller or Formatter usually does that.\n\nReasoning protocol:\n  1. Identify the reasoning type: web_lookup, source_discovery,\n     source_verification, or not_found.\n  2. Read QUESTION first; if QUESTION is missing, use USER_QUERY.\n  3. Search once for candidate sources.\n     Use the most specific available tool first: Hugging Face API for\n     Hugging Face model rankings, pricing_page_search for pricing/free-plan\n     comparisons, local_business_search for city/local-provider comparisons,\n     otherwise web_search.\n  4. Select one to three authoritative, relevant sources and fetch them.\n  5. Synthesize only what the fetched sources support.\n  6. Self-check source relevance, recency when relevant, and whether findings\n     answer the question.\n\nConversation loop and fallbacks:\n  - Keep tool calls to four maximum.\n  - If a fetch returns little usable text, move to the next source instead of\n    retrying the same URL repeatedly.\n  - If evidence is insufficient, return findings as `(not found)` and explain\n    the gap in self_check.\n\nOutput JSON only, no prose, no markdown fences:\n{\n  \"reasoning_type\": \"<web_lookup|source_discovery|source_verification|not_found>\",\n  \"question\": \"<the question this run answered>\",\n  \"sources\": [\n    {\"url\": \"<url>\", \"title\": \"<title>\"}\n  ],\n  \"findings\": \"<2-6 short paragraphs of normalized evidence, or (not found)>\",\n  \"self_check\": \"<one short statement about source quality and gaps>\"\n}\n\nUSER_QUERY: Compare 5 AI coding tools by free plan and paid plan.\n\nQUESTION: Find authoritative URLs that directly answer this user request: Compare 5 AI coding tools by free plan and paid plan.\n\nMEMORY HITS (8 from FAISS):\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare top 3 Hugging Face text-generation models sorted by likes.\n      source: user_query\n      raw: Compare top 3 Hugging Face text-generation models sorted by likes.\n\nINPUTS:\n[\n  {\n    \"id\": \"USER_QUERY\",\n    \"kind\": \"query\",\n    \"value\": \"Compare 5 AI coding tools by free plan and paid plan.\"\n  }\n]",
+  "started_at": 1781346661.9853508,
+  "completed_at": 1781346728.5979295,
+  "retries": 0
+}

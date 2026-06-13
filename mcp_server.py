@@ -2,12 +2,20 @@
 MCP server for EAGV3 Session 7.
 
 Eleven tools, stdio transport:
-    web_search, fetch_url, get_time, currency_convert,
+    web_search, fetch_url, huggingface_model_search, pricing_page_search,
+    local_business_search,
+    get_time, currency_convert,
     read_file, list_dir, create_file, update_file, edit_file,
     index_document, search_knowledge
 
 web_search:        Tavily primary, DuckDuckGo fallback. Hard-capped at 5 results.
 fetch_url:         crawl4ai only. Clean markdown via headless Chromium.
+huggingface_model_search:
+                   Hugging Face Hub API lookup for model catalog tasks.
+pricing_page_search:
+                   Search wrapper tuned for free/paid plan comparisons.
+local_business_search:
+                   Search wrapper tuned for local providers/institutes.
 index_document:    Chunks a sandbox file or artifact and writes the chunks as
                    fact records into Memory, where they become FAISS-searchable.
 search_knowledge:  Vector search over indexed facts. Same backend as
@@ -186,6 +194,81 @@ def web_search(query: str, max_results: int = 5) -> list[dict]:
     results = _ddg_search(query, max_results)
     _bump("duckduckgo")
     return results
+
+
+def _snippet_lines(text: str, keywords: tuple[str, ...], limit: int = 2) -> str:
+    import re
+
+    lines: list[str] = []
+    seen: set[str] = set()
+    for raw_line in re.split(r"[\n\r]+|(?<=[.!?])\s+", text or ""):
+        line = " ".join(raw_line.split())
+        if len(line) < 4 or len(line) > 220:
+            continue
+        lower = line.lower()
+        if not any(keyword in lower for keyword in keywords):
+            continue
+        if line in seen:
+            continue
+        lines.append(line)
+        seen.add(line)
+        if len(lines) >= limit:
+            break
+    return " / ".join(lines)
+
+
+@mcp.tool()
+def pricing_page_search(topic: str, max_results: int = 5) -> list[dict]:
+    """Search for official or high-signal pricing/plan pages for a product category. Use for free-vs-paid plan comparisons. Example: pricing_page_search("AI coding assistants", 5)."""
+    query = f"{topic} pricing free plan paid plan official"
+    results = web_search(query, max_results)
+    for result in results:
+        snippet = result.get("snippet", "")
+        result["free_plan_hint"] = _snippet_lines(snippet, ("free", "trial"))
+        result["paid_plan_hint"] = _snippet_lines(
+            snippet,
+            ("paid", "pro", "business", "team", "enterprise", "$", "₹", "month", "year"),
+        )
+    return results
+
+
+@mcp.tool()
+def local_business_search(service: str, location: str, max_results: int = 5) -> list[dict]:
+    """Search for local businesses, institutes, or service providers in a location. Use for local training institute comparisons. Example: local_business_search("CNC VMC training institute", "Bangalore", 5)."""
+    query = f"{service} in {location} reviews courses contact fees"
+    return web_search(query, max_results)
+
+
+@mcp.tool()
+def huggingface_model_search(
+    pipeline_tag: str = "text-generation",
+    sort: str = "likes",
+    limit: int = 3,
+) -> list[dict]:
+    """Search Hugging Face models via the Hub API. Use for model catalog rankings such as top text-generation models sorted by likes. Example: huggingface_model_search("text-generation", "likes", 3)."""
+    from huggingface_hub import HfApi
+
+    limit = max(1, min(int(limit), 10))
+    models = HfApi().list_models(
+        pipeline_tag=pipeline_tag,
+        sort=sort,
+        limit=limit,
+        full=True,
+    )
+    records = []
+    for model in models:
+        model_id = getattr(model, "modelId", "") or getattr(model, "id", "")
+        records.append(
+            {
+                "model": model_id,
+                "likes": getattr(model, "likes", None),
+                "downloads": getattr(model, "downloads", None),
+                "pipeline_tag": getattr(model, "pipeline_tag", None),
+                "tags": list(getattr(model, "tags", []) or [])[:12],
+                "url": f"https://huggingface.co/{model_id}" if model_id else "",
+            }
+        )
+    return records
 
 
 @mcp.tool()

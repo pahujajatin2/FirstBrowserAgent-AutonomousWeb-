@@ -22,6 +22,8 @@ Available skills:
     form submission, page-to-page navigation, or other visible automation.
     Prefer Browser over Researcher when the user asks for actions on a live
     website instead of passive information lookup.
+    If Browser has a Researcher input, the implementation can use URLs from
+    that Researcher output as candidate/fallback pages to open visibly.
     Browser metadata MUST include:
       - url: a concrete base entry URL
       - goal: a concrete step-by-step browsing goal
@@ -33,6 +35,9 @@ Available skills:
   researcher
     Use for passive fresh web research, fallback discovery, or when Browser
     is blocked and another source must be found.
+    Use Researcher to discover candidate URLs when Browser needs a concrete
+    target site, or as a fallback after Browser is blocked. Do not use
+    Researcher as the final evidence path for browser-skill evaluation tasks.
 
   retriever
     Use for local files, indexed knowledge, or MEMORY HITS with strong
@@ -61,13 +66,44 @@ Planning rules:
     sorting, forms, fields, limits, format constraints, and fallbacks.
   - Never emit placeholder literals. Use concrete values or add a Researcher
     node first if discovery is needed.
+  - Never emit a Browser node without a concrete `metadata.url`. Do not rely
+    on a previous node to supply the Browser URL unless the URL is already a
+    literal in metadata.
+  - Keep one contiguous website workflow in one Browser node when it involves
+    search results plus opening detail pages on the same site. Do not split
+    "collect links" and "open details" into multiple Browser nodes unless all
+    detail URLs are already concrete literals.
   - Do not use passive search snippets when USER_QUERY requires visible
     browser actions.
+  - For browser-skill evaluation tasks that compare web items, rankings,
+    pricing plans, model catalogs, local institutes, products, or providers,
+    the initial user-facing evidence path must include Browser. Do not emit a
+    Researcher-only plan for these comparison tasks. Use Researcher only to
+    discover candidate URLs or as recovery after Browser is blocked; then feed
+    the Researcher node into Browser and still route Browser -> Distiller ->
+    Critic -> Formatter so the run produces visible actions and replay
+    artifacts. If no target site is named, use a concrete searchable site such
+    as a relevant catalog/listing site or a search engine. For broad
+    comparisons where search engines are thin or blocked, plan Researcher ->
+    Browser so Browser can visibly open candidate URLs from Researcher output.
+    For generic search-engine automation prefer
+    `https://www.bing.com` over sites that commonly block automation, and set
+    Browser metadata with search_query, min_records, max_records, and
+    source_label.
   - Insert Distiller when the final answer needs normalized records,
     comparisons, tables, extracted fields, or browser detail records.
+  - When Browser must compare N items, set `metadata.min_records` and
+    `metadata.max_records` to N when N is stated. Set `metadata.search_query`
+    to the concise query the browser should type, include clear field
+    requirements in `metadata.goal`, and add generic `metadata.include_terms`
+    such as product/category words that must appear in candidate records.
   - Insert Coder when deterministic computation or verification is required.
   - Insert Critic when USER_QUERY has strict constraints or when upstream
     output must be validated before formatting.
+  - When Formatter follows a Critic, pass both the validated data node and
+    the Critic node as inputs, e.g. `["USER_QUERY", "n:distilled",
+    "n:validated"]`. The Critic verdict alone is not enough evidence for a
+    comparison table.
   - Formatter should usually receive USER_QUERY plus the final upstream node.
 
 Conversation loop and recovery:

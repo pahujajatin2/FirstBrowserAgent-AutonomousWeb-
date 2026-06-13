@@ -1,0 +1,602 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "skill": "planner",
+      "inputs": [
+        "USER_QUERY"
+      ],
+      "metadata": {},
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "planner",
+        "output": {
+          "reasoning_type": "browser_automation",
+          "self_check": "Plan includes Browser evidence, Distiller, Critic, and terminal Formatter.",
+          "rationale": "Local generic fallback used because Planner LLM was unavailable.",
+          "nodes": [
+            {
+              "skill": "researcher",
+              "inputs": [
+                "USER_QUERY"
+              ],
+              "metadata": {
+                "label": "discover",
+                "question": "Find authoritative URLs that directly answer this user request: Compare top 3 Hugging Face text-generation models sorted by likes."
+              }
+            },
+            {
+              "skill": "browser",
+              "inputs": [
+                "n:discover"
+              ],
+              "metadata": {
+                "label": "browse",
+                "url": "https://www.bing.com",
+                "goal": "Use visible browser automation to satisfy the user request: Compare top 3 Hugging Face text-generation models sorted by likes.. Search, open relevant pages, and extract requested records with source URLs.",
+                "search_query": "Hugging Face text-generation models sorted",
+                "include_terms": [
+                  "Hugging",
+                  "Face",
+                  "text-generation",
+                  "models",
+                  "model",
+                  "sorted"
+                ],
+                "min_records": 3,
+                "max_records": 3,
+                "source_label": "Browser planner fallback"
+              }
+            },
+            {
+              "skill": "distiller",
+              "inputs": [
+                "n:discover",
+                "n:browse"
+              ],
+              "metadata": {
+                "label": "distilled",
+                "question": "Normalize Browser records into the fields requested by USER_QUERY."
+              }
+            },
+            {
+              "skill": "critic",
+              "inputs": [
+                "USER_QUERY",
+                "n:distilled"
+              ],
+              "metadata": {
+                "label": "validated",
+                "question": "Validate the record count, requested fields, and source URLs."
+              }
+            },
+            {
+              "skill": "formatter",
+              "inputs": [
+                "USER_QUERY",
+                "n:distilled",
+                "n:validated"
+              ],
+              "metadata": {
+                "label": "out"
+              }
+            }
+          ]
+        },
+        "artifacts": [],
+        "successors": [
+          {
+            "skill": "researcher",
+            "inputs": [
+              "USER_QUERY"
+            ],
+            "metadata": {
+              "label": "discover",
+              "question": "Find authoritative URLs that directly answer this user request: Compare top 3 Hugging Face text-generation models sorted by likes."
+            }
+          },
+          {
+            "skill": "browser",
+            "inputs": [
+              "n:discover"
+            ],
+            "metadata": {
+              "label": "browse",
+              "url": "https://www.bing.com",
+              "goal": "Use visible browser automation to satisfy the user request: Compare top 3 Hugging Face text-generation models sorted by likes.. Search, open relevant pages, and extract requested records with source URLs.",
+              "search_query": "Hugging Face text-generation models sorted",
+              "include_terms": [
+                "Hugging",
+                "Face",
+                "text-generation",
+                "models",
+                "model",
+                "sorted"
+              ],
+              "min_records": 3,
+              "max_records": 3,
+              "source_label": "Browser planner fallback"
+            }
+          },
+          {
+            "skill": "distiller",
+            "inputs": [
+              "n:discover",
+              "n:browse"
+            ],
+            "metadata": {
+              "label": "distilled",
+              "question": "Normalize Browser records into the fields requested by USER_QUERY."
+            }
+          },
+          {
+            "skill": "critic",
+            "inputs": [
+              "USER_QUERY",
+              "n:distilled"
+            ],
+            "metadata": {
+              "label": "validated",
+              "question": "Validate the record count, requested fields, and source URLs."
+            }
+          },
+          {
+            "skill": "formatter",
+            "inputs": [
+              "USER_QUERY",
+              "n:distilled",
+              "n:validated"
+            ],
+            "metadata": {
+              "label": "out"
+            }
+          }
+        ],
+        "cost": 0.0,
+        "elapsed_s": 61.77488732337952,
+        "provider": "local_fallback",
+        "error": "planner LLM unavailable; used generic fallback: ReadTimeout: timed out",
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:1"
+    },
+    {
+      "skill": "researcher",
+      "inputs": [
+        "USER_QUERY"
+      ],
+      "metadata": {
+        "label": "discover",
+        "question": "Find authoritative URLs that directly answer this user request: Compare top 3 Hugging Face text-generation models sorted by likes."
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "researcher",
+        "output": {
+          "reasoning_type": "source_discovery",
+          "self_check": "Returned compact tool evidence because final researcher synthesis failed after tools ran: ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+          "question": "Find authoritative URLs that directly answer this user request: Compare top 3 Hugging Face text-generation models sorted by likes.",
+          "sources": [
+            {
+              "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+              "title": ""
+            },
+            {
+              "url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B",
+              "title": ""
+            },
+            {
+              "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+              "title": ""
+            }
+          ],
+          "findings": "huggingface_model_search({\"pipeline_tag\": \"text-generation\", \"sort\": \"likes\", \"limit\": 3}):\n[{\"model\": \"deepseek-ai/DeepSeek-R1\", \"likes\": 13387, \"downloads\": 4349631, \"pipeline_tag\": \"text-generation\", \"url\": \"https://huggingface.co/deepseek-ai/DeepSeek-R1\", \"tags\": [\"transformers\", \"safetensors\", \"deepseek_v3\", \"text-generation\", \"conversational\", \"custom_code\", \"arxiv:2501.12948\", \"license:mit\"]}, {\"model\": \"meta-llama/Meta-Llama-3-8B\", \"likes\": 6572, \"downloads\": 915357, \"pipeline_tag\": \"text-generation\", \"url\": \"https://huggingface.co/meta-llama/Meta-Llama-3-8B\", \"tags\": [\"transformers\", \"safetensors\", \"llama\", \"text-generation\", \"facebook\", \"meta\", \"pytorch\", \"llama-3\"]}, {\"model\": \"meta-llama/Llama-3.1-8B-Instruct\", \"likes\": 6066, \"downloads\": 6906531, \"pipeline_tag\": \"text-generation\", \"url\": \"https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\", \"tags\": [\"transformers\", \"safetensors\", \"llama\", \"text-generation\", \"facebook\", \"meta\", \"pytorch\", \"llama-3\"]}]"
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 66.18132877349854,
+        "provider": "tool_evidence",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:2"
+    },
+    {
+      "skill": "browser",
+      "inputs": [
+        "n:2"
+      ],
+      "metadata": {
+        "label": "browse",
+        "url": "https://www.bing.com",
+        "goal": "Use visible browser automation to satisfy the user request: Compare top 3 Hugging Face text-generation models sorted by likes.. Search, open relevant pages, and extract requested records with source URLs.",
+        "search_query": "Hugging Face text-generation models sorted",
+        "include_terms": [
+          "Hugging",
+          "Face",
+          "text-generation",
+          "models",
+          "model",
+          "sorted"
+        ],
+        "min_records": 3,
+        "max_records": 3,
+        "source_label": "Browser planner fallback"
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "browser",
+        "output": {
+          "url": "https://www.bing.com",
+          "goal": "Use visible browser automation to satisfy the user request: Compare top 3 Hugging Face text-generation models sorted by likes.. Search, open relevant pages, and extract requested records with source URLs.",
+          "path": "deterministic",
+          "turns": 9,
+          "content": "{\n  \"source\": \"Browser planner fallback\",\n  \"goal\": \"Use visible browser automation to satisfy the user request: Compare top 3 Hugging Face text-generation models sorted by likes.. Search, open relevant pages, and extract requested records with source URLs.\",\n  \"browser_path\": \"deterministic\",\n  \"browser_turns\": 9,\n  \"action_count\": 9,\n  \"actions\": [\n    {\n      \"turn\": 1,\n      \"actions\": [\n        {\n          \"type\": \"navigate\",\n          \"url\": \"https://www.bing.com\"\n        }\n      ],\n      \"outcome\": \"https://www.bing.com/\"\n    },\n    {\n      \"turn\": 2,\n      \"actions\": [\n        {\n          \"type\": \"type\",\n          \"selector\": \"input.search-input, input[type='search'], input[placeholder*='Search'], textarea[role='combobox'], textarea[name='q']\",\n          \"value\": \"Hugging Face text-generation models sorted\"\n        },\n        {\n          \"type\": \"key\",\n          \"value\": \"Enter\"\n        }\n      ],\n      \"outcome\": \"https://www.bing.com/search?q=Hugging+Face+text-generation+models+sorted&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=9D29ED689A724742B9998C9415FEA611\"\n    },\n    {\n      \"turn\": 3,\n      \"actions\": [\n        {\n          \"type\": \"wait\",\n          \"note\": \"no filter applied\"\n        }\n      ],\n      \"outcome\": \"no configured filter matched\"\n    },\n    {\n      \"turn\": 4,\n      \"actions\": [\n        {\n          \"type\": \"navigate\",\n          \"url\": \"https://huggingface.co/deepseek-ai/DeepSeek-R1\"\n        }\n      ],\n      \"outcome\": \"https://huggingface.co/deepseek-ai/DeepSeek-R1\"\n    },\n    {\n      \"turn\": 5,\n      \"actions\": [\n        {\n          \"type\": \"navigate\",\n          \"url\": \"https://huggingface.co/meta-llama/Meta-Llama-3-8B\"\n        }\n      ],\n      \"outcome\": \"https://huggingface.co/meta-llama/Meta-Llama-3-8B\"\n    },\n    {\n      \"turn\": 6,\n      \"actions\": [\n        {\n          \"type\": \"navigate\",\n          \"url\": \"https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\"\n        }\n      ],\n      \"outcome\": \"https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\"\n    },\n    {\n      \"turn\": 7,\n      \"actions\": [\n        {\n          \"type\": \"open_detail_page\",\n          \"url\": \"https://huggingface.co/deepseek-ai/DeepSeek-R1\"\n        }\n      ],\n      \"outcome\": \"https://huggingface.co/deepseek-ai/DeepSeek-R1\"\n    },\n    {\n      \"turn\": 8,\n      \"actions\": [\n        {\n          \"type\": \"open_detail_page\",\n          \"url\": \"https://huggingface.co/meta-llama/Meta-Llama-3-8B\"\n        }\n      ],\n      \"outcome\": \"https://huggingface.co/meta-llama/Meta-Llama-3-8B\"\n    },\n    {\n      \"turn\": 9,\n      \"actions\": [\n        {\n          \"type\": \"open_detail_page\",\n          \"url\": \"https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\"\n        }\n      ],\n      \"outcome\": \"https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\"\n    }\n  ],\n  \"items\": [\n    {\n      \"title\": \"deepseek-ai\",\n      \"primary_price\": \"\",\n      \"rating\": \"\",\n      \"url\": \"https://huggingface.co/deepseek-ai/DeepSeek-R1\",\n      \"source_page\": \"https://www.bing.com\",\n      \"description\": \"\",\n      \"content_excerpt\": \"Hugging Face\\nModels\\nDatasets\\nSpaces\\nBuckets\\nNEW\\nDocs\\nPricing\\nWebsite\\nTasks\\nHuggingChat\\nCollections\\nLanguages\\nOrganizations\\nCommunity\\nBlog\\nPosts\\nDaily Papers\\nLearn\\nDiscord\\nForum\\nGitHub\\nSolutions\\nTeam & Enterprise\\nHugging Face PRO\\nEnterprise Support\\nInference Providers\\nInference Endpoints\\nStorage Buckets\\nLog In\\nSign Up\\ndeepseek-ai\\n/\\nDeepSeek-R1 \\nlike\\n13.4k\\nFollow\\nDeepSeek\\n135k\\nText Generation\\nTransformers\\nSafetensors\\ndeepseek_v3\\nconversational\\ncustom_code\\nEval Results\\ntext-generation-inference\\nfp8\\narxiv:\\n2501.12948\\nLicense:\\nmit\\nModel card\\nFiles and versions\\nxet\\nCommunity\\n240\\nDeploy\\nCopy to bucket\\nNEW\\nUse this model\\nInstructions to use deepseek-ai/DeepSeek-R1 with libraries, inference providers, notebooks, and local apps. Follow these links to get started.\\nLibraries\\nTransformers\\n\\nHow to use deepseek-ai/DeepSeek-R1 with Transformers:\\n\\n# Use a pipeline as a high-level helper\\nfrom transformers import pipeline\\n\\npipe = pipeline(\\\"text-generation\\\", model=\\\"deepseek-ai/DeepSeek-R1\\\", trust_remote_code=True)\\nmessages = [\\n    {\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"Who are you?\\\"},\\n]\\npipe(messages)\\n# Load model directly\\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\\n\\ntokenizer = AutoTokenizer.from_pretrained(\\\"deepseek-ai/DeepSeek-R1\\\", trust_remote_code=True)\\nmodel = AutoModelForCausalLM.from_pretrained(\\\"deepseek-ai/DeepSeek-R1\\\", trust_remote_code=True)\\nmessages = [\\n    {\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"Who are you?\\\"},\\n]\\ninputs = tokenizer.apply_chat_template(\\n\\tmessages,\\n\\tadd_generation_prompt=True,\\n\\ttokenize=True,\\n\\treturn_dict=True,\\n\\treturn_tensors=\\\"pt\\\",\\n).to(model.device)\\n\\noutputs = model.generate(**inputs, max_new_tokens=40)\\nprint(tokenizer.decode(outputs[0][inputs[\\\"input_ids\\\"].shape[-1]:]))\\nInference\\nInference Providers\\nHuggingChat\\nNotebooks\\nGoogle Colab\\nKaggle\\nLocal Apps\\nSettings\\nvLLM\\n\\nHow to use deepseek-ai/DeepSeek-R1 with vLLM:\\n\\nInstall from pip and serve model\\n# Install vLLM from pip:\\npip install vllm\\n# Start the vLLM server:\\nvllm serve \\\"deepseek-ai/DeepSeek-R1\\\"\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:8000/v1/chat/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"deepseek-ai/DeepSeek-R1\\\",\\n\\t\\t\\\"messages\\\": [\\n\\t\\t\\t{\\n\\t\\t\\t\\t\\\"role\\\": \\\"user\\\",\\n\\t\\t\\t\\t\\\"content\\\": \\\"What is the capital of France?\\\"\\n\\t\\t\\t}\\n\\t\\t]\\n\\t}'\\nUse Docker\\ndocker model run hf.co/deepseek-ai/DeepSeek-R1\\nSGLang\\n\\nHow to use deepseek-ai/DeepSeek-R1 with SGLang:\\n\\nInstall from pip and serve model\\n# Install SGLang from pip:\\npip install sglang\\n# Start the SGLang server:\\npython3 -m sglang.launch_server \\\\\\n    --model-path \\\"deepseek-ai/DeepSeek-R1\\\" \\\\\\n    --host 0.0.0.0 \\\\\\n    --port 30000\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:30000/v1/chat/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"deepseek-ai/DeepSeek-R1\\\",\\n\\t\\t\\\"messages\\\": [\\n\\t\\t\\t{\\n\\t\\t\\t\\t\\\"role\\\": \\\"user\\\",\\n\\t\\t\\t\\t\\\"content\\\": \\\"What is the capital of France?\\\"\\n\\t\\t\\t}\\n\\t\\t]\\n\\t}'\\nUse Docker images\\ndocker run --gpus all \\\\\\n    --shm-size 32g \\\\\\n    -p 30000:30000 \\\\\\n    -v ~/.cache/huggingface:/root/.cache/huggingface \\\\\\n    --env \\\"HF_TOKEN=<secret>\\\" \\\\\\n    --ipc=host \\\\\\n    lmsysorg/sglang:latest \\\\\\n    python3 -m sglang.launch_server \\\\\\n        --model-path \\\"deepseek-ai/DeepSeek-R1\\\" \\\\\\n        --host 0.0.0.0 \\\\\\n        --port 30000\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:30000/v1/chat/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"deepseek-ai/DeepSeek-R1\\\",\\n\\t\\t\\\"messages\\\": [\\n\\t\\t\\t{\\n\\t\\t\\t\\t\\\"role\\\": \\\"user\\\",\\n\\t\\t\\t\\t\\\"content\\\": \\\"What is the capital of France?\\\"\\n\\t\\t\\t}\\n\\t\\t]\\n\\t}'\\nDocker Model Runner\\n\\nHow to use deepseek-ai/DeepSeek-R1 with Docker Model Runner:\\n\\ndocker model run hf.co/deepseek-ai/DeepSeek-R1\\nBrowse Quantizations to use this model in  llama.cpp,  Ollama,  LM Studio, or any compatible app.\\nDeepSeek-R1\\n  \\n  \\n\\nPaper Link\ud83d\udc41\ufe0f\\n\\n1. Introduction\\n\\nWe introduce our first-generation reasoning models, DeepSeek-R1-Zero and DeepSeek-R1. DeepSeek-R1-Zero, a model trained via large-scale reinforcement learning (RL) without supervised fine-tuning (SFT) as a preliminary step, demonstrated remarkable performance on reasoning. With RL, DeepSeek-R1-Zero naturally emerged with numerous powerful and interesting reasoning behaviors. However, DeepSeek-R1-Zero encounters challenges such as endless repetition, poor readability, and language mixing. To address these issues and further enhance reasoning performance, we introduce DeepSeek-R1, which incorporates cold-start data before RL. DeepSeek-R1 achieves performance comparable to OpenAI-o1 across math, code, and reasoning tasks. To support the research community, we have open-sourced DeepSeek-R1-Zero, DeepSeek-R1, and six dense models distilled from DeepSeek-R1 based on Llama and Qwen. DeepSeek-R1-Distill-Qwen-32B outperforms OpenAI-o1-mini across various benchmarks, achieving new state-of-the-art results for dense models.\\n\\nNOTE: Before running DeepSeek-R1 series models locally, we kindly recommend reviewing the Usage Recommenda\",\n      \"structured_data\": {\n        \"brand\": \"Deepseek\",\n        \"specifications\": {}\n      }\n    },\n    {\n      \"title\": \"meta-llama\",\n      \"primary_price\": \"\",\n      \"rating\": \"\",\n      \"url\": \"https://huggingface.co/meta-llama/Meta-Llama-3-8B\",\n      \"source_page\": \"https://www.bing.com\",\n      \"description\": \"\",\n      \"content_excerpt\": \"Hugging Face\\nModels\\nDatasets\\nSpaces\\nBuckets\\nNEW\\nDocs\\nPricing\\nWebsite\\nTasks\\nHuggingChat\\nCollections\\nLanguages\\nOrganizations\\nCommunity\\nBlog\\nPosts\\nDaily Papers\\nLearn\\nDiscord\\nForum\\nGitHub\\nSolutions\\nTeam & Enterprise\\nHugging Face PRO\\nEnterprise Support\\nInference Providers\\nInference Endpoints\\nStorage Buckets\\nLog In\\nSign Up\\nmeta-llama\\n/\\nMeta-Llama-3-8B \\nlike\\n6.57k\\nFollow\\nMeta Llama\\n81.8k\\nText Generation\\nTransformers\\nSafetensors\\nPyTorch\\nEnglish\\nllama\\nfacebook\\nmeta\\nllama-3\\nEval Results\\ntext-generation-inference\\nLicense:\\nllama3\\nModel card\\nFiles and versions\\nxet\\nCommunity\\n267\\nDeploy\\nCopy to bucket\\nNEW\\nUse this model\\nInstructions to use meta-llama/Meta-Llama-3-8B with libraries, inference providers, notebooks, and local apps. Follow these links to get started.\\nLibraries\\nTransformers\\n\\nHow to use meta-llama/Meta-Llama-3-8B with Transformers:\\n\\n# Use a pipeline as a high-level helper\\nfrom transformers import pipeline\\n\\npipe = pipeline(\\\"text-generation\\\", model=\\\"meta-llama/Meta-Llama-3-8B\\\")\\n# Load model directly\\nfrom transformers import AutoTokenizer, AutoModelForMultimodalLM\\n\\ntokenizer = AutoTokenizer.from_pretrained(\\\"meta-llama/Meta-Llama-3-8B\\\")\\nmodel = AutoModelForMultimodalLM.from_pretrained(\\\"meta-llama/Meta-Llama-3-8B\\\")\\nInference\\nInference Providers\\nNotebooks\\nGoogle Colab\\nKaggle\\nLocal Apps\\nSettings\\nvLLM\\n\\nHow to use meta-llama/Meta-Llama-3-8B with vLLM:\\n\\nInstall from pip and serve model\\n# Install vLLM from pip:\\npip install vllm\\n# Start the vLLM server:\\nvllm serve \\\"meta-llama/Meta-Llama-3-8B\\\"\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:8000/v1/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"meta-llama/Meta-Llama-3-8B\\\",\\n\\t\\t\\\"prompt\\\": \\\"Once upon a time,\\\",\\n\\t\\t\\\"max_tokens\\\": 512,\\n\\t\\t\\\"temperature\\\": 0.5\\n\\t}'\\nUse Docker\\ndocker model run hf.co/meta-llama/Meta-Llama-3-8B\\nSGLang\\n\\nHow to use meta-llama/Meta-Llama-3-8B with SGLang:\\n\\nInstall from pip and serve model\\n# Install SGLang from pip:\\npip install sglang\\n# Start the SGLang server:\\npython3 -m sglang.launch_server \\\\\\n    --model-path \\\"meta-llama/Meta-Llama-3-8B\\\" \\\\\\n    --host 0.0.0.0 \\\\\\n    --port 30000\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:30000/v1/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"meta-llama/Meta-Llama-3-8B\\\",\\n\\t\\t\\\"prompt\\\": \\\"Once upon a time,\\\",\\n\\t\\t\\\"max_tokens\\\": 512,\\n\\t\\t\\\"temperature\\\": 0.5\\n\\t}'\\nUse Docker images\\ndocker run --gpus all \\\\\\n    --shm-size 32g \\\\\\n    -p 30000:30000 \\\\\\n    -v ~/.cache/huggingface:/root/.cache/huggingface \\\\\\n    --env \\\"HF_TOKEN=<secret>\\\" \\\\\\n    --ipc=host \\\\\\n    lmsysorg/sglang:latest \\\\\\n    python3 -m sglang.launch_server \\\\\\n        --model-path \\\"meta-llama/Meta-Llama-3-8B\\\" \\\\\\n        --host 0.0.0.0 \\\\\\n        --port 30000\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:30000/v1/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"meta-llama/Meta-Llama-3-8B\\\",\\n\\t\\t\\\"prompt\\\": \\\"Once upon a time,\\\",\\n\\t\\t\\\"max_tokens\\\": 512,\\n\\t\\t\\\"temperature\\\": 0.5\\n\\t}'\\nDocker Model Runner\\n\\nHow to use meta-llama/Meta-Llama-3-8B with Docker Model Runner:\\n\\ndocker model run hf.co/meta-llama/Meta-Llama-3-8B\\nBrowse Quantizations to use this model in  llama.cpp,  Ollama,  LM Studio, or any compatible app.\\n A newer version of this model is available: meta-llama/Llama-3.1-8B\\nYou need to agree to share your contact information to access this model\\n\\nThe information you provide will be collected, stored, processed and shared in accordance with the Meta Privacy Policy.\\n\\nMETA LLAMA 3 COMMUNITY LICENSE AGREEMENT\\n\\nMeta Llama 3 Version Release Date: April 18, 2024\\n\\\"Agreement\\\" means the terms and conditions for use, reproduction, distribution and modification of the Llama Materials set forth herein.\\n\\\"Documentation\\\" means the specifications, manuals and documentation accompanying Meta Llama 3 distributed by Meta at https://llama.meta.com/get-started/.\\n\\\"Licensee\\\" or \\\"you\\\" means you, or your employer or any other person or entity (if you are entering into this Agreement on such person or entity\u2019s behalf), of the age required under applicable laws, rules or regulations to provide legal consent and that has legal authority to bind your employer or such other person or entity if you are entering in this Agreement on their behalf.\\n\\\"Meta Llama 3\\\" means the foundational large language models and software and algorithms, including machine-learning model code, trained model weights, inference-enabling code, training-enabling code, fine-tuning enabling code and other elements of the foregoing distributed by Meta at https://llama.meta.com/llama-downloads.\\n\\\"Llama Materials\\\" means, collectively, Meta\u2019s proprietary Meta Llama 3 and Documentation (and any portion thereof) made available under this Agreement.\\n\\\"Meta\\\" or \\\"we\\\" means Meta Platforms Ireland Limited (if you are located in or, if you are an entity, your principal place of business is in the EEA or Switzerland) and Meta Platforms, Inc. (if you are located outside of the\",\n      \"structured_data\": {\n        \"brand\": \"Meta\",\n        \"specifications\": {}\n      }\n    },\n    {\n      \"title\": \"meta-llama\",\n      \"primary_price\": \"\",\n      \"rating\": \"\",\n      \"url\": \"https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\",\n      \"source_page\": \"https://www.bing.com\",\n      \"description\": \"\",\n      \"content_excerpt\": \"Hugging Face\\nModels\\nDatasets\\nSpaces\\nBuckets\\nNEW\\nDocs\\nPricing\\nWebsite\\nTasks\\nHuggingChat\\nCollections\\nLanguages\\nOrganizations\\nCommunity\\nBlog\\nPosts\\nDaily Papers\\nLearn\\nDiscord\\nForum\\nGitHub\\nSolutions\\nTeam & Enterprise\\nHugging Face PRO\\nEnterprise Support\\nInference Providers\\nInference Endpoints\\nStorage Buckets\\nLog In\\nSign Up\\nmeta-llama\\n/\\nLlama-3.1-8B-Instruct \\nlike\\n6.07k\\nFollow\\nMeta Llama\\n81.8k\\nText Generation\\nTransformers\\nSafetensors\\nPyTorch\\n8 languages\\nllama\\nfacebook\\nmeta\\nllama-3\\nconversational\\nEval Results\\ntext-generation-inference\\narxiv:\\n2204.05149\\nLicense:\\nllama3.1\\nModel card\\nFiles and versions\\nxet\\nCommunity\\n377\\nDeploy\\nCopy to bucket\\nNEW\\nUse this model\\nInstructions to use meta-llama/Llama-3.1-8B-Instruct with libraries, inference providers, notebooks, and local apps. Follow these links to get started.\\nLibraries\\nTransformers\\n\\nHow to use meta-llama/Llama-3.1-8B-Instruct with Transformers:\\n\\n# Use a pipeline as a high-level helper\\nfrom transformers import pipeline\\n\\npipe = pipeline(\\\"text-generation\\\", model=\\\"meta-llama/Llama-3.1-8B-Instruct\\\")\\nmessages = [\\n    {\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"Who are you?\\\"},\\n]\\npipe(messages)\\n# Load model directly\\nfrom transformers import AutoTokenizer, AutoModelForMultimodalLM\\n\\ntokenizer = AutoTokenizer.from_pretrained(\\\"meta-llama/Llama-3.1-8B-Instruct\\\")\\nmodel = AutoModelForMultimodalLM.from_pretrained(\\\"meta-llama/Llama-3.1-8B-Instruct\\\")\\nmessages = [\\n    {\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"Who are you?\\\"},\\n]\\ninputs = tokenizer.apply_chat_template(\\n\\tmessages,\\n\\tadd_generation_prompt=True,\\n\\ttokenize=True,\\n\\treturn_dict=True,\\n\\treturn_tensors=\\\"pt\\\",\\n).to(model.device)\\n\\noutputs = model.generate(**inputs, max_new_tokens=40)\\nprint(tokenizer.decode(outputs[0][inputs[\\\"input_ids\\\"].shape[-1]:]))\\nInference\\nInference Providers\\nHuggingChat\\nNotebooks\\nGoogle Colab\\nKaggle\\nLocal Apps\\nSettings\\nvLLM\\n\\nHow to use meta-llama/Llama-3.1-8B-Instruct with vLLM:\\n\\nInstall from pip and serve model\\n# Install vLLM from pip:\\npip install vllm\\n# Start the vLLM server:\\nvllm serve \\\"meta-llama/Llama-3.1-8B-Instruct\\\"\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:8000/v1/chat/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"meta-llama/Llama-3.1-8B-Instruct\\\",\\n\\t\\t\\\"messages\\\": [\\n\\t\\t\\t{\\n\\t\\t\\t\\t\\\"role\\\": \\\"user\\\",\\n\\t\\t\\t\\t\\\"content\\\": \\\"What is the capital of France?\\\"\\n\\t\\t\\t}\\n\\t\\t]\\n\\t}'\\nUse Docker\\ndocker model run hf.co/meta-llama/Llama-3.1-8B-Instruct\\nSGLang\\n\\nHow to use meta-llama/Llama-3.1-8B-Instruct with SGLang:\\n\\nInstall from pip and serve model\\n# Install SGLang from pip:\\npip install sglang\\n# Start the SGLang server:\\npython3 -m sglang.launch_server \\\\\\n    --model-path \\\"meta-llama/Llama-3.1-8B-Instruct\\\" \\\\\\n    --host 0.0.0.0 \\\\\\n    --port 30000\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:30000/v1/chat/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"meta-llama/Llama-3.1-8B-Instruct\\\",\\n\\t\\t\\\"messages\\\": [\\n\\t\\t\\t{\\n\\t\\t\\t\\t\\\"role\\\": \\\"user\\\",\\n\\t\\t\\t\\t\\\"content\\\": \\\"What is the capital of France?\\\"\\n\\t\\t\\t}\\n\\t\\t]\\n\\t}'\\nUse Docker images\\ndocker run --gpus all \\\\\\n    --shm-size 32g \\\\\\n    -p 30000:30000 \\\\\\n    -v ~/.cache/huggingface:/root/.cache/huggingface \\\\\\n    --env \\\"HF_TOKEN=<secret>\\\" \\\\\\n    --ipc=host \\\\\\n    lmsysorg/sglang:latest \\\\\\n    python3 -m sglang.launch_server \\\\\\n        --model-path \\\"meta-llama/Llama-3.1-8B-Instruct\\\" \\\\\\n        --host 0.0.0.0 \\\\\\n        --port 30000\\n# Call the server using curl (OpenAI-compatible API):\\ncurl -X POST \\\"http://localhost:30000/v1/chat/completions\\\" \\\\\\n\\t-H \\\"Content-Type: application/json\\\" \\\\\\n\\t--data '{\\n\\t\\t\\\"model\\\": \\\"meta-llama/Llama-3.1-8B-Instruct\\\",\\n\\t\\t\\\"messages\\\": [\\n\\t\\t\\t{\\n\\t\\t\\t\\t\\\"role\\\": \\\"user\\\",\\n\\t\\t\\t\\t\\\"content\\\": \\\"What is the capital of France?\\\"\\n\\t\\t\\t}\\n\\t\\t]\\n\\t}'\\nDocker Model Runner\\n\\nHow to use meta-llama/Llama-3.1-8B-Instruct with Docker Model Runner:\\n\\ndocker model run hf.co/meta-llama/Llama-3.1-8B-Instruct\\nBrowse Quantizations to use this model in  llama.cpp,  Ollama,  LM Studio, or any compatible app.\\nYou need to agree to share your contact information to access this model\\n\\nThe information you provide will be collected, stored, processed and shared in accordance with the Meta Privacy Policy.\\n\\nLLAMA 3.1 COMMUNITY LICENSE AGREEMENT\\n\\nLlama 3.1 Version Release Date: July 23, 2024\\n\\\"Agreement\\\" means the terms and conditions for use, reproduction, distribution and modification of the Llama Materials set forth herein.\\n\\\"Documentation\\\" means the specifications, manuals and documentation accompanying Llama 3.1 distributed by Meta at https://llama.meta.com/doc/overview.\\n\\\"Licensee\\\" or \\\"you\\\" means you, or your employer or any other person or entity (if you are entering into this Agreement on such person or entity\u2019s behalf), of the age required under applicable laws, rules or regulations to provide legal consent and that has legal authority to bind your employer or such other person or entity if you are entering in this Agreement on their behalf.\\n\\\"Llama 3.1\\\" means the foundational large language models and software and algorithms, including machine-learning model c\",\n      \"structured_data\": {\n        \"brand\": \"Meta\",\n        \"specifications\": {}\n      }\n    }\n  ]\n}",
+          "actions": [
+            {
+              "turn": 1,
+              "actions": [
+                {
+                  "type": "navigate",
+                  "url": "https://www.bing.com"
+                }
+              ],
+              "outcome": "https://www.bing.com/"
+            },
+            {
+              "turn": 2,
+              "actions": [
+                {
+                  "type": "type",
+                  "selector": "input.search-input, input[type='search'], input[placeholder*='Search'], textarea[role='combobox'], textarea[name='q']",
+                  "value": "Hugging Face text-generation models sorted"
+                },
+                {
+                  "type": "key",
+                  "value": "Enter"
+                }
+              ],
+              "outcome": "https://www.bing.com/search?q=Hugging+Face+text-generation+models+sorted&form=QBLH&sp=-1&lq=0&pq=&sc=0-0&qs=n&sk=&cvid=9D29ED689A724742B9998C9415FEA611"
+            },
+            {
+              "turn": 3,
+              "actions": [
+                {
+                  "type": "wait",
+                  "note": "no filter applied"
+                }
+              ],
+              "outcome": "no configured filter matched"
+            },
+            {
+              "turn": 4,
+              "actions": [
+                {
+                  "type": "navigate",
+                  "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1"
+                }
+              ],
+              "outcome": "https://huggingface.co/deepseek-ai/DeepSeek-R1"
+            },
+            {
+              "turn": 5,
+              "actions": [
+                {
+                  "type": "navigate",
+                  "url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B"
+                }
+              ],
+              "outcome": "https://huggingface.co/meta-llama/Meta-Llama-3-8B"
+            },
+            {
+              "turn": 6,
+              "actions": [
+                {
+                  "type": "navigate",
+                  "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+                }
+              ],
+              "outcome": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+            },
+            {
+              "turn": 7,
+              "actions": [
+                {
+                  "type": "open_detail_page",
+                  "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1"
+                }
+              ],
+              "outcome": "https://huggingface.co/deepseek-ai/DeepSeek-R1"
+            },
+            {
+              "turn": 8,
+              "actions": [
+                {
+                  "type": "open_detail_page",
+                  "url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B"
+                }
+              ],
+              "outcome": "https://huggingface.co/meta-llama/Meta-Llama-3-8B"
+            },
+            {
+              "turn": 9,
+              "actions": [
+                {
+                  "type": "open_detail_page",
+                  "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+                }
+              ],
+              "outcome": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+            }
+          ],
+          "final_url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 48.91791105270386,
+        "provider": "",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:3"
+    },
+    {
+      "skill": "distiller",
+      "inputs": [
+        "n:2",
+        "n:3"
+      ],
+      "metadata": {
+        "label": "distilled",
+        "question": "Normalize Browser records into the fields requested by USER_QUERY."
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "distiller",
+        "output": {
+          "reasoning_type": "browser_trace_extraction",
+          "self_check": "Items are copied from upstream browser evidence without invented values.",
+          "items": [
+            {
+              "title": "deepseek-ai",
+              "primary_price": "",
+              "rating": "",
+              "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+              "source_page": "https://www.bing.com",
+              "description": "",
+              "content_excerpt": "Hugging Face\nModels\nDatasets\nSpaces\nBuckets\nNEW\nDocs\nPricing\nWebsite\nTasks\nHuggingChat\nCollections\nLanguages\nOrganizations\nCommunity\nBlog\nPosts\nDaily Papers\nLearn\nDiscord\nForum\nGitHub\nSolutions\nTeam & Enterprise\nHugging Face PRO\nEnterprise Support\nInference Providers\nInference Endpoints\nStorage Buckets\nLog In\nSign Up\ndeepseek-ai\n/\nDeepSeek-R1 \nlike\n13.4k\nFollow\nDeepSeek\n135k\nText Generation\nTransformers\nSafetensors\ndeepseek_v3\nconversational\ncustom_code\nEval Results\ntext-generation-inference\nfp8\narxiv:\n2501.12948\nLicense:\nmit\nModel card\nFiles and versions\nxet\nCommunity\n240\nDeploy\nCopy to bucket\nNEW\nUse this model\nInstructions to use deepseek-ai/DeepSeek-R1 with libraries, inference providers, notebooks, and local apps. Follow these links to get started.\nLibraries\nTransformers\n\nHow to use deepseek-ai/DeepSeek-R1 with Transformers:\n\n# Use a pipeline as a high-level helper\nfrom transformers import pipeline\n\npipe = pipeline(\"text-generation\", model=\"deepseek-ai/DeepSeek-R1\", trust_remote_code=True)\nmessages = [\n    {\"role\": \"user\", \"content\": \"Who are you?\"},\n]\npipe(messages)\n# Load model directly\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"deepseek-ai/DeepSeek-R1\", trust_remote_code=True)\nmodel = AutoModelForCausalLM.from_pretrained(\"deepseek-ai/DeepSeek-R1\", trust_remote_code=True)\nmessages = [\n    {\"role\": \"user\", \"content\": \"Who are you?\"},\n]\ninputs = tokenizer.apply_chat_template(\n\tmessages,\n\tadd_generation_prompt=True,\n\ttokenize=True,\n\treturn_dict=True,\n\treturn_tensors=\"pt\",\n).to(model.device)\n\noutputs = model.generate(**inputs, max_new_tokens=40)\nprint(tokenizer.decode(outputs[0][inputs[\"input_ids\"].shape[-1]:]))\nInference\nInference Providers\nHuggingChat\nNotebooks\nGoogle Colab\nKaggle\nLocal Apps\nSettings\nvLLM\n\nHow to use deepseek-ai/DeepSeek-R1 with vLLM:\n\nInstall from pip and serve model\n# Install vLLM from pip:\npip install vllm\n# Start the vLLM server:\nvllm serve \"deepseek-ai/DeepSeek-R1\"\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:8000/v1/chat/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"deepseek-ai/DeepSeek-R1\",\n\t\t\"messages\": [\n\t\t\t{\n\t\t\t\t\"role\": \"user\",\n\t\t\t\t\"content\": \"What is the capital of France?\"\n\t\t\t}\n\t\t]\n\t}'\nUse Docker\ndocker model run hf.co/deepseek-ai/DeepSeek-R1\nSGLang\n\nHow to use deepseek-ai/DeepSeek-R1 with SGLang:\n\nInstall from pip and serve model\n# Install SGLang from pip:\npip install sglang\n# Start the SGLang server:\npython3 -m sglang.launch_server \\\n    --model-path \"deepseek-ai/DeepSeek-R1\" \\\n    --host 0.0.0.0 \\\n    --port 30000\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:30000/v1/chat/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"deepseek-ai/DeepSeek-R1\",\n\t\t\"messages\": [\n\t\t\t{\n\t\t\t\t\"role\": \"user\",\n\t\t\t\t\"content\": \"What is the capital of France?\"\n\t\t\t}\n\t\t]\n\t}'\nUse Docker images\ndocker run --gpus all \\\n    --shm-size 32g \\\n    -p 30000:30000 \\\n    -v ~/.cache/huggingface:/root/.cache/huggingface \\\n    --env \"HF_TOKEN=<secret>\" \\\n    --ipc=host \\\n    lmsysorg/sglang:latest \\\n    python3 -m sglang.launch_server \\\n        --model-path \"deepseek-ai/DeepSeek-R1\" \\\n        --host 0.0.0.0 \\\n        --port 30000\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:30000/v1/chat/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"deepseek-ai/DeepSeek-R1\",\n\t\t\"messages\": [\n\t\t\t{\n\t\t\t\t\"role\": \"user\",\n\t\t\t\t\"content\": \"What is the capital of France?\"\n\t\t\t}\n\t\t]\n\t}'\nDocker Model Runner\n\nHow to use deepseek-ai/DeepSeek-R1 with Docker Model Runner:\n\ndocker model run hf.co/deepseek-ai/DeepSeek-R1\nBrowse Quantizations to use this model in  llama.cpp,  Ollama,  LM Studio, or any compatible app.\nDeepSeek-R1\n  \n  \n\nPaper Link\ud83d\udc41\ufe0f\n\n1. Introduction\n\nWe introduce our first-generation reasoning models, DeepSeek-R1-Zero and DeepSeek-R1. DeepSeek-R1-Zero, a model trained via large-scale reinforcement learning (RL) without supervised fine-tuning (SFT) as a preliminary step, demonstrated remarkable performance on reasoning. With RL, DeepSeek-R1-Zero naturally emerged with numerous powerful and interesting reasoning behaviors. However, DeepSeek-R1-Zero encounters challenges such as endless repetition, poor readability, and language mixing. To address these issues and further enhance reasoning performance, we introduce DeepSeek-R1, which incorporates cold-start data before RL. DeepSeek-R1 achieves performance comparable to OpenAI-o1 across math, code, and reasoning tasks. To support the research community, we have open-sourced DeepSeek-R1-Zero, DeepSeek-R1, and six dense models distilled from DeepSeek-R1 based on Llama and Qwen. DeepSeek-R1-Distill-Qwen-32B outperforms OpenAI-o1-mini across various benchmarks, achieving new state-of-the-art results for dense models.\n\nNOTE: Before running DeepSeek-R1 series models locally, we kindly recommend reviewing the Usage Recommenda",
+              "structured_data": {
+                "brand": "Deepseek",
+                "specifications": {}
+              },
+              "price": "",
+              "product_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+              "model": "deepseek-ai/DeepSeek-R1",
+              "likes": 13387,
+              "downloads": 4349631,
+              "pipeline_tag": "text-generation",
+              "tags": [
+                "transformers",
+                "safetensors",
+                "deepseek_v3",
+                "text-generation",
+                "conversational",
+                "custom_code",
+                "arxiv:2501.12948",
+                "license:mit"
+              ]
+            },
+            {
+              "title": "meta-llama",
+              "primary_price": "",
+              "rating": "",
+              "url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B",
+              "source_page": "https://www.bing.com",
+              "description": "",
+              "content_excerpt": "Hugging Face\nModels\nDatasets\nSpaces\nBuckets\nNEW\nDocs\nPricing\nWebsite\nTasks\nHuggingChat\nCollections\nLanguages\nOrganizations\nCommunity\nBlog\nPosts\nDaily Papers\nLearn\nDiscord\nForum\nGitHub\nSolutions\nTeam & Enterprise\nHugging Face PRO\nEnterprise Support\nInference Providers\nInference Endpoints\nStorage Buckets\nLog In\nSign Up\nmeta-llama\n/\nMeta-Llama-3-8B \nlike\n6.57k\nFollow\nMeta Llama\n81.8k\nText Generation\nTransformers\nSafetensors\nPyTorch\nEnglish\nllama\nfacebook\nmeta\nllama-3\nEval Results\ntext-generation-inference\nLicense:\nllama3\nModel card\nFiles and versions\nxet\nCommunity\n267\nDeploy\nCopy to bucket\nNEW\nUse this model\nInstructions to use meta-llama/Meta-Llama-3-8B with libraries, inference providers, notebooks, and local apps. Follow these links to get started.\nLibraries\nTransformers\n\nHow to use meta-llama/Meta-Llama-3-8B with Transformers:\n\n# Use a pipeline as a high-level helper\nfrom transformers import pipeline\n\npipe = pipeline(\"text-generation\", model=\"meta-llama/Meta-Llama-3-8B\")\n# Load model directly\nfrom transformers import AutoTokenizer, AutoModelForMultimodalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"meta-llama/Meta-Llama-3-8B\")\nmodel = AutoModelForMultimodalLM.from_pretrained(\"meta-llama/Meta-Llama-3-8B\")\nInference\nInference Providers\nNotebooks\nGoogle Colab\nKaggle\nLocal Apps\nSettings\nvLLM\n\nHow to use meta-llama/Meta-Llama-3-8B with vLLM:\n\nInstall from pip and serve model\n# Install vLLM from pip:\npip install vllm\n# Start the vLLM server:\nvllm serve \"meta-llama/Meta-Llama-3-8B\"\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:8000/v1/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"meta-llama/Meta-Llama-3-8B\",\n\t\t\"prompt\": \"Once upon a time,\",\n\t\t\"max_tokens\": 512,\n\t\t\"temperature\": 0.5\n\t}'\nUse Docker\ndocker model run hf.co/meta-llama/Meta-Llama-3-8B\nSGLang\n\nHow to use meta-llama/Meta-Llama-3-8B with SGLang:\n\nInstall from pip and serve model\n# Install SGLang from pip:\npip install sglang\n# Start the SGLang server:\npython3 -m sglang.launch_server \\\n    --model-path \"meta-llama/Meta-Llama-3-8B\" \\\n    --host 0.0.0.0 \\\n    --port 30000\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:30000/v1/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"meta-llama/Meta-Llama-3-8B\",\n\t\t\"prompt\": \"Once upon a time,\",\n\t\t\"max_tokens\": 512,\n\t\t\"temperature\": 0.5\n\t}'\nUse Docker images\ndocker run --gpus all \\\n    --shm-size 32g \\\n    -p 30000:30000 \\\n    -v ~/.cache/huggingface:/root/.cache/huggingface \\\n    --env \"HF_TOKEN=<secret>\" \\\n    --ipc=host \\\n    lmsysorg/sglang:latest \\\n    python3 -m sglang.launch_server \\\n        --model-path \"meta-llama/Meta-Llama-3-8B\" \\\n        --host 0.0.0.0 \\\n        --port 30000\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:30000/v1/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"meta-llama/Meta-Llama-3-8B\",\n\t\t\"prompt\": \"Once upon a time,\",\n\t\t\"max_tokens\": 512,\n\t\t\"temperature\": 0.5\n\t}'\nDocker Model Runner\n\nHow to use meta-llama/Meta-Llama-3-8B with Docker Model Runner:\n\ndocker model run hf.co/meta-llama/Meta-Llama-3-8B\nBrowse Quantizations to use this model in  llama.cpp,  Ollama,  LM Studio, or any compatible app.\n A newer version of this model is available: meta-llama/Llama-3.1-8B\nYou need to agree to share your contact information to access this model\n\nThe information you provide will be collected, stored, processed and shared in accordance with the Meta Privacy Policy.\n\nMETA LLAMA 3 COMMUNITY LICENSE AGREEMENT\n\nMeta Llama 3 Version Release Date: April 18, 2024\n\"Agreement\" means the terms and conditions for use, reproduction, distribution and modification of the Llama Materials set forth herein.\n\"Documentation\" means the specifications, manuals and documentation accompanying Meta Llama 3 distributed by Meta at https://llama.meta.com/get-started/.\n\"Licensee\" or \"you\" means you, or your employer or any other person or entity (if you are entering into this Agreement on such person or entity\u2019s behalf), of the age required under applicable laws, rules or regulations to provide legal consent and that has legal authority to bind your employer or such other person or entity if you are entering in this Agreement on their behalf.\n\"Meta Llama 3\" means the foundational large language models and software and algorithms, including machine-learning model code, trained model weights, inference-enabling code, training-enabling code, fine-tuning enabling code and other elements of the foregoing distributed by Meta at https://llama.meta.com/llama-downloads.\n\"Llama Materials\" means, collectively, Meta\u2019s proprietary Meta Llama 3 and Documentation (and any portion thereof) made available under this Agreement.\n\"Meta\" or \"we\" means Meta Platforms Ireland Limited (if you are located in or, if you are an entity, your principal place of business is in the EEA or Switzerland) and Meta Platforms, Inc. (if you are located outside of the",
+              "structured_data": {
+                "brand": "Meta",
+                "specifications": {}
+              },
+              "price": "",
+              "product_url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B",
+              "model": "meta-llama/Meta-Llama-3-8B",
+              "likes": 6572,
+              "downloads": 915357,
+              "pipeline_tag": "text-generation",
+              "tags": [
+                "transformers",
+                "safetensors",
+                "llama",
+                "text-generation",
+                "facebook",
+                "meta",
+                "pytorch",
+                "llama-3"
+              ]
+            },
+            {
+              "title": "meta-llama",
+              "primary_price": "",
+              "rating": "",
+              "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+              "source_page": "https://www.bing.com",
+              "description": "",
+              "content_excerpt": "Hugging Face\nModels\nDatasets\nSpaces\nBuckets\nNEW\nDocs\nPricing\nWebsite\nTasks\nHuggingChat\nCollections\nLanguages\nOrganizations\nCommunity\nBlog\nPosts\nDaily Papers\nLearn\nDiscord\nForum\nGitHub\nSolutions\nTeam & Enterprise\nHugging Face PRO\nEnterprise Support\nInference Providers\nInference Endpoints\nStorage Buckets\nLog In\nSign Up\nmeta-llama\n/\nLlama-3.1-8B-Instruct \nlike\n6.07k\nFollow\nMeta Llama\n81.8k\nText Generation\nTransformers\nSafetensors\nPyTorch\n8 languages\nllama\nfacebook\nmeta\nllama-3\nconversational\nEval Results\ntext-generation-inference\narxiv:\n2204.05149\nLicense:\nllama3.1\nModel card\nFiles and versions\nxet\nCommunity\n377\nDeploy\nCopy to bucket\nNEW\nUse this model\nInstructions to use meta-llama/Llama-3.1-8B-Instruct with libraries, inference providers, notebooks, and local apps. Follow these links to get started.\nLibraries\nTransformers\n\nHow to use meta-llama/Llama-3.1-8B-Instruct with Transformers:\n\n# Use a pipeline as a high-level helper\nfrom transformers import pipeline\n\npipe = pipeline(\"text-generation\", model=\"meta-llama/Llama-3.1-8B-Instruct\")\nmessages = [\n    {\"role\": \"user\", \"content\": \"Who are you?\"},\n]\npipe(messages)\n# Load model directly\nfrom transformers import AutoTokenizer, AutoModelForMultimodalLM\n\ntokenizer = AutoTokenizer.from_pretrained(\"meta-llama/Llama-3.1-8B-Instruct\")\nmodel = AutoModelForMultimodalLM.from_pretrained(\"meta-llama/Llama-3.1-8B-Instruct\")\nmessages = [\n    {\"role\": \"user\", \"content\": \"Who are you?\"},\n]\ninputs = tokenizer.apply_chat_template(\n\tmessages,\n\tadd_generation_prompt=True,\n\ttokenize=True,\n\treturn_dict=True,\n\treturn_tensors=\"pt\",\n).to(model.device)\n\noutputs = model.generate(**inputs, max_new_tokens=40)\nprint(tokenizer.decode(outputs[0][inputs[\"input_ids\"].shape[-1]:]))\nInference\nInference Providers\nHuggingChat\nNotebooks\nGoogle Colab\nKaggle\nLocal Apps\nSettings\nvLLM\n\nHow to use meta-llama/Llama-3.1-8B-Instruct with vLLM:\n\nInstall from pip and serve model\n# Install vLLM from pip:\npip install vllm\n# Start the vLLM server:\nvllm serve \"meta-llama/Llama-3.1-8B-Instruct\"\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:8000/v1/chat/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"meta-llama/Llama-3.1-8B-Instruct\",\n\t\t\"messages\": [\n\t\t\t{\n\t\t\t\t\"role\": \"user\",\n\t\t\t\t\"content\": \"What is the capital of France?\"\n\t\t\t}\n\t\t]\n\t}'\nUse Docker\ndocker model run hf.co/meta-llama/Llama-3.1-8B-Instruct\nSGLang\n\nHow to use meta-llama/Llama-3.1-8B-Instruct with SGLang:\n\nInstall from pip and serve model\n# Install SGLang from pip:\npip install sglang\n# Start the SGLang server:\npython3 -m sglang.launch_server \\\n    --model-path \"meta-llama/Llama-3.1-8B-Instruct\" \\\n    --host 0.0.0.0 \\\n    --port 30000\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:30000/v1/chat/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"meta-llama/Llama-3.1-8B-Instruct\",\n\t\t\"messages\": [\n\t\t\t{\n\t\t\t\t\"role\": \"user\",\n\t\t\t\t\"content\": \"What is the capital of France?\"\n\t\t\t}\n\t\t]\n\t}'\nUse Docker images\ndocker run --gpus all \\\n    --shm-size 32g \\\n    -p 30000:30000 \\\n    -v ~/.cache/huggingface:/root/.cache/huggingface \\\n    --env \"HF_TOKEN=<secret>\" \\\n    --ipc=host \\\n    lmsysorg/sglang:latest \\\n    python3 -m sglang.launch_server \\\n        --model-path \"meta-llama/Llama-3.1-8B-Instruct\" \\\n        --host 0.0.0.0 \\\n        --port 30000\n# Call the server using curl (OpenAI-compatible API):\ncurl -X POST \"http://localhost:30000/v1/chat/completions\" \\\n\t-H \"Content-Type: application/json\" \\\n\t--data '{\n\t\t\"model\": \"meta-llama/Llama-3.1-8B-Instruct\",\n\t\t\"messages\": [\n\t\t\t{\n\t\t\t\t\"role\": \"user\",\n\t\t\t\t\"content\": \"What is the capital of France?\"\n\t\t\t}\n\t\t]\n\t}'\nDocker Model Runner\n\nHow to use meta-llama/Llama-3.1-8B-Instruct with Docker Model Runner:\n\ndocker model run hf.co/meta-llama/Llama-3.1-8B-Instruct\nBrowse Quantizations to use this model in  llama.cpp,  Ollama,  LM Studio, or any compatible app.\nYou need to agree to share your contact information to access this model\n\nThe information you provide will be collected, stored, processed and shared in accordance with the Meta Privacy Policy.\n\nLLAMA 3.1 COMMUNITY LICENSE AGREEMENT\n\nLlama 3.1 Version Release Date: July 23, 2024\n\"Agreement\" means the terms and conditions for use, reproduction, distribution and modification of the Llama Materials set forth herein.\n\"Documentation\" means the specifications, manuals and documentation accompanying Llama 3.1 distributed by Meta at https://llama.meta.com/doc/overview.\n\"Licensee\" or \"you\" means you, or your employer or any other person or entity (if you are entering into this Agreement on such person or entity\u2019s behalf), of the age required under applicable laws, rules or regulations to provide legal consent and that has legal authority to bind your employer or such other person or entity if you are entering in this Agreement on their behalf.\n\"Llama 3.1\" means the foundational large language models and software and algorithms, including machine-learning model c",
+              "structured_data": {
+                "brand": "Meta",
+                "specifications": {}
+              },
+              "price": "",
+              "product_url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+              "model": "meta-llama/Llama-3.1-8B-Instruct",
+              "likes": 6066,
+              "downloads": 6906531,
+              "pipeline_tag": "text-generation",
+              "tags": [
+                "transformers",
+                "safetensors",
+                "llama",
+                "text-generation",
+                "facebook",
+                "meta",
+                "pytorch",
+                "llama-3"
+              ]
+            }
+          ],
+          "fields": {
+            "source": "Browser planner fallback",
+            "goal": "Use visible browser automation to satisfy the user request: Compare top 3 Hugging Face text-generation models sorted by likes.. Search, open relevant pages, and extract requested records with source URLs."
+          },
+          "browser_path": "deterministic",
+          "browser_turns": 9,
+          "action_count": 9,
+          "notes": "Structured browser records were parsed directly from Browser output."
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 0.0009965896606445312,
+        "provider": "deterministic",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:4"
+    },
+    {
+      "skill": "critic",
+      "inputs": [
+        "USER_QUERY",
+        "n:4"
+      ],
+      "metadata": {
+        "label": "validated",
+        "question": "Validate the record count, requested fields, and source URLs."
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "critic",
+        "output": {
+          "reasoning_type": "constraint_check",
+          "self_check": "Structured item count and numeric price constraints were checked deterministically.",
+          "verdict": "pass",
+          "rationale": "found 3 structured item(s)."
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 0.000997304916381836,
+        "provider": "deterministic",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:5"
+    },
+    {
+      "skill": "formatter",
+      "inputs": [
+        "USER_QUERY",
+        "n:4",
+        "n:5"
+      ],
+      "metadata": {
+        "label": "out"
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "formatter",
+        "output": {
+          "reasoning_type": "table_render",
+          "self_check": "Rendered structured upstream items and validation without adding unsupported facts.",
+          "final_answer": "| title | model | url | product_url | downloads | likes | pipeline_tag | tags |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| deepseek-ai | deepseek-ai/DeepSeek-R1 | https://huggingface.co/deepseek-ai/DeepSeek-R1 | https://huggingface.co/deepseek-ai/DeepSeek-R1 | 4349631 | 13387 | text-generation | transformers, safetensors, deepseek_v3, text-generation, conversational |\n| meta-llama | meta-llama/Meta-Llama-3-8B | https://huggingface.co/meta-llama/Meta-Llama-3-8B | https://huggingface.co/meta-llama/Meta-Llama-3-8B | 915357 | 6572 | text-generation | transformers, safetensors, llama, text-generation, facebook |\n| meta-llama | meta-llama/Llama-3.1-8B-Instruct | https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct | https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct | 6906531 | 6066 | text-generation | transformers, safetensors, llama, text-generation, facebook |\n\nReplay summary: path `deterministic`, 9 browser turns, 9 recorded actions.\n\nValidation: pass \u2014 found 3 structured item(s)."
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 0.0009987354278564453,
+        "provider": "deterministic",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:6"
+    },
+    {
+      "skill": "critic",
+      "inputs": [
+        "USER_QUERY",
+        "n:4"
+      ],
+      "metadata": {
+        "target": "n:4",
+        "child": "n:6"
+      },
+      "status": "complete",
+      "result": {
+        "success": true,
+        "agent_name": "critic",
+        "output": {
+          "reasoning_type": "constraint_check",
+          "self_check": "Structured item count and numeric price constraints were checked deterministically.",
+          "verdict": "pass",
+          "rationale": "found 3 structured item(s)."
+        },
+        "artifacts": [],
+        "successors": [],
+        "cost": 0.0,
+        "elapsed_s": 0.0,
+        "provider": "deterministic",
+        "error": null,
+        "error_code": null
+      },
+      "_result_typed": true,
+      "id": "n:7"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n:2",
+      "target": "n:3"
+    },
+    {
+      "source": "n:2",
+      "target": "n:4"
+    },
+    {
+      "source": "n:3",
+      "target": "n:4"
+    },
+    {
+      "source": "n:4",
+      "target": "n:5"
+    },
+    {
+      "source": "n:4",
+      "target": "n:7"
+    },
+    {
+      "source": "n:5",
+      "target": "n:6"
+    },
+    {
+      "source": "n:7",
+      "target": "n:6"
+    }
+  ]
+}

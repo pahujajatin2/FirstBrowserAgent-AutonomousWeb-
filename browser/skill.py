@@ -31,7 +31,7 @@ import re
 import time
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import httpx
 import trafilatura
@@ -115,7 +115,8 @@ def _is_useful_extract(content: str, goal: str) -> bool:
     if len(content) < 200:
         return False
     interactive_verbs = ("click", "fill", "select", "type", "drag",
-                         "filter", "sort", "submit", "navigate")
+                         "filter", "sort", "submit", "navigate",
+                         "search", "open", "scroll")
     if any(v in goal.lower() for v in interactive_verbs):
         return False
     return True
@@ -149,9 +150,12 @@ def _looks_like_detail_candidate(
     exclude_terms: tuple[str, ...] = _DEFAULT_EXCLUDED_PRODUCT_TERMS,
     min_price: float = 10000,
     max_price: float = 80000,
+    price_required: bool = True,
 ) -> bool:
     lower = (text or "").lower()
-    if price is None or price < min_price or price > max_price:
+    if price_required and (price is None or price < min_price or price > max_price):
+        return False
+    if price is not None and price_required and (price < min_price or price > max_price):
         return False
     if any(re.search(rf"\b{re.escape(word)}\b", lower) for word in exclude_terms):
         return False
@@ -189,7 +193,7 @@ class BrowserSkill:
 
     def __init__(self, *, gateway_url: str = "http://localhost:8109",
                  agent_tag: str = "browser",
-                 a11y_provider_pin: str | None = "openrouter",
+                 a11y_provider_pin: str | None = None,
                  vision_provider_pin: str | None = None,
                  artifacts_root: str | None = None,
                  max_steps_a11y: int = 12,
@@ -258,6 +262,12 @@ class BrowserSkill:
             if det is not None and det.success:
                 det.elapsed_s = time.time() - t0
                 return det
+            if time.time() - t0 > self.wall_clock_s:
+                return self._pack_error(
+                    url, goal, "interaction_failed",
+                    "deterministic browser workflow exceeded wall-clock budget before LLM fallback",
+                    elapsed=time.time() - t0,
+                )
 
         # ── Layer 2a: deterministic selectors (only if caller gave any) ────
         # Tightly scoped: this branch only fires when the Planner / caller
@@ -277,6 +287,12 @@ class BrowserSkill:
                 )
 
         # ── Layer 2b: a11y ──────────────────────────────────────────────────
+        if time.time() - t0 > self.wall_clock_s:
+            return self._pack_error(
+                url, goal, "interaction_failed",
+                "browser workflow exceeded wall-clock budget before a11y fallback",
+                elapsed=time.time() - t0,
+            )
         if force_path == "vision":
             # Skip a11y entirely — caller wants Layer 3 explicitly.
             a11y_result = DriverResult(success=False, note="skipped by force_path=vision")
@@ -298,6 +314,12 @@ class BrowserSkill:
                                      elapsed=time.time() - t0)
 
         # ── Layer 3: vision ─────────────────────────────────────────────────
+        if time.time() - t0 > self.wall_clock_s:
+            return self._pack_error(
+                url, goal, "interaction_failed",
+                "browser workflow exceeded wall-clock budget before vision fallback",
+                elapsed=time.time() - t0,
+            )
         try:
             vis_result = await self._drive(
                 SetOfMarksDriver, url, goal, client, artifacts_dir,
@@ -362,20 +384,26 @@ class BrowserSkill:
                 await page.wait_for_timeout(2500)
                 actions.append({"turn": 1, "actions": [{"type": "navigate", "url": url}], "outcome": page.url})
 
-                search = page.locator(config["search_selector"]).first
-                await search.wait_for(state="visible", timeout=15000)
-                await search.click()
-                await search.fill(config["search_query"])
-                await page.keyboard.press("Enter")
-                await page.wait_for_load_state("domcontentloaded", timeout=30000)
-                await page.wait_for_timeout(5000)
-                actions.append({
-                    "turn": 2,
-                    "actions": [
+                try:
+                    search = page.locator(config["search_selector"]).first
+                    await search.wait_for(state="visible", timeout=15000)
+                    await search.click()
+                    await search.fill(config["search_query"])
+                    await page.keyboard.press("Enter")
+                    await page.wait_for_load_state("domcontentloaded", timeout=30000)
+                    await page.wait_for_timeout(5000)
+                    search_actions = [
                         {"type": "type", "selector": config["search_selector"], "value": config["search_query"]},
                         {"type": "key", "value": "Enter"},
-                    ],
-                    "outcome": page.url,
+                    ]
+                    search_outcome = page.url
+                except Exception as exc:  # noqa: BLE001
+                    search_actions = [{"type": "search_unavailable", "reason": f"{type(exc).__name__}: {exc}"}]
+                    search_outcome = "search input unavailable; using page links and fallback URLs"
+                actions.append({
+                    "turn": 2,
+                    "actions": search_actions,
+                    "outcome": search_outcome,
                 })
                 if artifact_path:
                     await page.screenshot(path=str(artifact_path / "turn_02_search_results.png"), full_page=False)
@@ -411,32 +439,69 @@ class BrowserSkill:
                 candidates = self._rank_detail_candidates(
                     search_candidates + await self._collect_detail_candidates(page, config)
                 )
-                if len(candidates) < 3:
+                if len(candidates) < config["min_records"]:
+                    fallback_candidates: list[dict[str, Any]] = []
                     for fallback_url in config["fallback_urls"]:
                         await page.goto(fallback_url, wait_until="domcontentloaded", timeout=45000)
                         await page.wait_for_timeout(5000)
                         actions.append({
-                            "turn": 4,
+                            "turn": len(actions) + 1,
                             "actions": [{"type": "navigate", "url": fallback_url}],
                             "outcome": page.url,
                         })
+                        fallback_text = await page.locator("body").inner_text(timeout=15000)
+                        fallback_candidates.append({
+                            "source_page": url,
+                            "text": fallback_text[:2000],
+                            "title": self._candidate_title({"text": fallback_text}),
+                            "price_numeric": _first_currency_price(
+                                fallback_text,
+                                min_price=config["min_price"],
+                                max_price=config["max_price"],
+                            ),
+                            "price_label": _price_label(
+                                fallback_text,
+                                min_price=config["min_price"],
+                                max_price=config["max_price"],
+                            ),
+                            "url": page.url,
+                        })
+                        if len(fallback_candidates) >= config["max_records"]:
+                            break
+                    if fallback_candidates:
+                        candidates = fallback_candidates + [
+                            candidate for candidate in candidates
+                            if candidate.get("url") not in {
+                                fallback.get("url") for fallback in fallback_candidates
+                            }
+                        ]
+                    if len(candidates) < config["min_records"]:
                         candidates = self._rank_detail_candidates(
                             candidates + await self._collect_detail_candidates(page, config)
                         )
-                        if len(candidates) >= 3:
-                            break
 
                 seen_urls: set[str] = set()
                 for candidate in candidates:
-                    if len(records) >= 3:
+                    if len(records) >= config["max_records"]:
                         break
                     detail_url = candidate.get("url")
                     if not isinstance(detail_url, str) or detail_url in seen_urls:
                         continue
+                    if urlparse(detail_url).scheme not in {"http", "https"}:
+                        continue
                     seen_urls.add(detail_url)
-                    await page.goto(detail_url, wait_until="domcontentloaded", timeout=45000)
-                    await page.wait_for_timeout(4500)
-                    detail = await self._extract_detail_record(page, candidate, config)
+                    try:
+                        await page.goto(detail_url, wait_until="domcontentloaded", timeout=45000)
+                        await page.wait_for_timeout(4500)
+                        detail = await self._extract_detail_record(page, candidate, config)
+                    except Exception as exc:  # noqa: BLE001
+                        turn = len(actions) + 1
+                        actions.append({
+                            "turn": turn,
+                            "actions": [{"type": "open_detail_page", "url": detail_url}],
+                            "outcome": f"detail failed: {type(exc).__name__}: {exc}",
+                        })
+                        continue
                     records.append(detail)
                     turn = len(actions) + 1
                     actions.append({
@@ -450,7 +515,7 @@ class BrowserSkill:
                             await page.locator("body").inner_text(), encoding="utf-8"
                         )
 
-                if len(records) < 3:
+                if len(records) < config["min_records"]:
                     await browser.close()
                     return None
 
@@ -485,7 +550,8 @@ class BrowserSkill:
 
     def _detail_flow_config(self, goal: str, metadata: dict[str, Any]) -> dict[str, Any]:
         goal_lower = (goal or "").lower()
-        max_price = self._infer_max_price(goal_lower) or float(metadata.get("max_price") or 80000)
+        inferred_max_price = self._infer_max_price(goal_lower)
+        max_price = inferred_max_price or float(metadata.get("max_price") or 80000)
         min_price = float(metadata.get("min_price") or 10000)
         include_terms = tuple(metadata.get("include_terms") or self._infer_record_terms(goal_lower))
         exclude_terms = tuple(metadata.get("exclude_terms") or _DEFAULT_EXCLUDED_PRODUCT_TERMS)
@@ -495,7 +561,7 @@ class BrowserSkill:
             filter_texts = ["Entry Level Laptops", "Mid-End Laptops"]
         fallback_urls = list(metadata.get("fallback_urls") or [])
         return {
-            "search_selector": str(metadata.get("search_selector") or "input.search-input, input[type='search'], input[placeholder*='Search']"),
+            "search_selector": str(metadata.get("search_selector") or "input.search-input, input[type='search'], input[placeholder*='Search'], textarea[role='combobox'], textarea[name='q']"),
             "card_selector": str(metadata.get("card_selector") or ""),
             "card_selectors": tuple(metadata.get("card_selectors") or (
                 ".product-card",
@@ -516,9 +582,12 @@ class BrowserSkill:
             "exclude_terms": exclude_terms,
             "min_price": min_price,
             "max_price": max_price,
+            "price_required": bool(metadata.get("price_required", inferred_max_price is not None)),
             "filter_texts": filter_texts,
             "fallback_urls": fallback_urls,
             "source_label": str(metadata.get("source_label") or "Browser site"),
+            "min_records": int(metadata.get("min_records") or 3),
+            "max_records": int(metadata.get("max_records") or metadata.get("limit") or 3),
         }
 
     def _infer_max_price(self, goal_lower: str) -> float | None:
@@ -545,11 +614,71 @@ class BrowserSkill:
         best: list[dict[str, Any]] = []
         for selector in selectors:
             candidates = await self._collect_detail_candidates_for_selector(page, config, selector)
-            if len(candidates) >= 3:
+            if len(candidates) >= config["max_records"]:
                 return candidates
             if len(candidates) > len(best):
                 best = candidates
+        if len(best) < config["min_records"]:
+            link_candidates = await self._collect_link_candidates(page, config)
+            if len(link_candidates) > len(best):
+                best = link_candidates
         return best
+
+    async def _collect_link_candidates(self, page, config: dict[str, Any]) -> list[dict[str, Any]]:
+        links = page.locator("a[href]")
+        count = await links.count()
+        candidates: list[dict[str, Any]] = []
+        for index in range(min(count, 80)):
+            link = links.nth(index)
+            try:
+                text = await link.inner_text(timeout=3000)
+                href = await link.get_attribute("href")
+            except Exception:  # noqa: BLE001
+                continue
+            if not href or href.startswith("#") or href.lower().startswith("javascript:"):
+                continue
+            absolute_url = urljoin(page.url, href.split("?")[0])
+            if self._looks_like_search_engine_internal(page.url, absolute_url):
+                continue
+            price = _first_currency_price(text, min_price=config["min_price"], max_price=config["max_price"])
+            if not _looks_like_detail_candidate(
+                text,
+                price,
+                include_terms=config["include_terms"],
+                exclude_terms=config["exclude_terms"],
+                min_price=config["min_price"],
+                max_price=config["max_price"],
+                price_required=bool(config.get("price_required")),
+            ):
+                continue
+            candidates.append({
+                "source_page": page.url,
+                "text": text,
+                "title": self._candidate_title({"text": text}),
+                "price_numeric": price,
+                "price_label": _price_label(text, min_price=config["min_price"], max_price=config["max_price"]),
+                "url": absolute_url,
+            })
+        return self._rank_detail_candidates(candidates)
+
+    def _looks_like_search_engine_internal(self, source_url: str, candidate_url: str) -> bool:
+        source_host = urlparse(source_url).netloc.lower()
+        candidate = urlparse(candidate_url)
+        candidate_host = candidate.netloc.lower()
+        path = candidate.path.lower()
+        search_hosts = ("bing.com", "google.com", "duckduckgo.com")
+        if not any(host in source_host for host in search_hosts):
+            return False
+        if candidate.scheme not in {"http", "https"}:
+            return True
+        if candidate_host == source_host and (
+            path.startswith("/search")
+            or path.startswith("/ck")
+            or path.startswith("/aclk")
+            or path in {"", "/"}
+        ):
+            return True
+        return False
 
     async def _collect_detail_candidates_for_selector(
         self, page, config: dict[str, Any], selector: str
@@ -571,6 +700,7 @@ class BrowserSkill:
                 exclude_terms=config["exclude_terms"],
                 min_price=config["min_price"],
                 max_price=config["max_price"],
+                price_required=bool(config.get("price_required")),
             ):
                 continue
             href = None
@@ -582,13 +712,16 @@ class BrowserSkill:
                         break
             if not href:
                 continue
+            absolute_url = urljoin(page.url, href.split("?")[0])
+            if self._looks_like_search_engine_internal(page.url, absolute_url):
+                continue
             candidates.append({
                 "source_page": page.url,
                 "text": text,
                 "title": self._candidate_title({"text": text}),
                 "price_numeric": price,
                 "price_label": _price_label(text, min_price=config["min_price"], max_price=config["max_price"]),
-                "url": urljoin(page.url, href.split("?")[0]),
+                "url": absolute_url,
             })
         return sorted(candidates, key=lambda item: item.get("price_numeric") or 0, reverse=True)
 
@@ -712,6 +845,7 @@ class BrowserSkill:
             "url": page.url,
             "source_page": candidate.get("source_page", ""),
             "description": description,
+            "content_excerpt": body_text[:5000],
             "structured_data": {
                 "brand": brand,
                 "specifications": specs,

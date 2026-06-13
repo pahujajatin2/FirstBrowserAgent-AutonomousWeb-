@@ -1,0 +1,163 @@
+{
+  "node_id": "n:1",
+  "skill": "planner",
+  "status": "complete",
+  "inputs": [
+    "USER_QUERY"
+  ],
+  "result": {
+    "success": true,
+    "agent_name": "planner",
+    "output": {
+      "reasoning_type": "browser_automation",
+      "self_check": "Plan includes Browser evidence, Distiller, Critic, and terminal Formatter.",
+      "rationale": "Local generic fallback used because Planner LLM was unavailable.",
+      "nodes": [
+        {
+          "skill": "researcher",
+          "inputs": [
+            "USER_QUERY"
+          ],
+          "metadata": {
+            "label": "discover",
+            "question": "Find authoritative URLs that directly answer this user request: Compare 5 CNC/VMC training institutes in Bangalore."
+          }
+        },
+        {
+          "skill": "browser",
+          "inputs": [
+            "n:discover"
+          ],
+          "metadata": {
+            "label": "browse",
+            "url": "https://www.bing.com",
+            "goal": "Use visible browser automation to satisfy the user request: Compare 5 CNC/VMC training institutes in Bangalore.. Search, open relevant pages, and extract requested records with source URLs.",
+            "search_query": "CNC/VMC training institutes in Bangalore",
+            "include_terms": [
+              "CNC",
+              "VMC",
+              "training",
+              "institutes",
+              "institute",
+              "Bangalore"
+            ],
+            "min_records": 5,
+            "max_records": 5,
+            "source_label": "Browser planner fallback"
+          }
+        },
+        {
+          "skill": "distiller",
+          "inputs": [
+            "n:discover",
+            "n:browse"
+          ],
+          "metadata": {
+            "label": "distilled",
+            "question": "Normalize Browser records into the fields requested by USER_QUERY."
+          }
+        },
+        {
+          "skill": "critic",
+          "inputs": [
+            "USER_QUERY",
+            "n:distilled"
+          ],
+          "metadata": {
+            "label": "validated",
+            "question": "Validate the record count, requested fields, and source URLs."
+          }
+        },
+        {
+          "skill": "formatter",
+          "inputs": [
+            "USER_QUERY",
+            "n:distilled",
+            "n:validated"
+          ],
+          "metadata": {
+            "label": "out"
+          }
+        }
+      ]
+    },
+    "artifacts": [],
+    "successors": [
+      {
+        "skill": "researcher",
+        "inputs": [
+          "USER_QUERY"
+        ],
+        "metadata": {
+          "label": "discover",
+          "question": "Find authoritative URLs that directly answer this user request: Compare 5 CNC/VMC training institutes in Bangalore."
+        }
+      },
+      {
+        "skill": "browser",
+        "inputs": [
+          "n:discover"
+        ],
+        "metadata": {
+          "label": "browse",
+          "url": "https://www.bing.com",
+          "goal": "Use visible browser automation to satisfy the user request: Compare 5 CNC/VMC training institutes in Bangalore.. Search, open relevant pages, and extract requested records with source URLs.",
+          "search_query": "CNC/VMC training institutes in Bangalore",
+          "include_terms": [
+            "CNC",
+            "VMC",
+            "training",
+            "institutes",
+            "institute",
+            "Bangalore"
+          ],
+          "min_records": 5,
+          "max_records": 5,
+          "source_label": "Browser planner fallback"
+        }
+      },
+      {
+        "skill": "distiller",
+        "inputs": [
+          "n:discover",
+          "n:browse"
+        ],
+        "metadata": {
+          "label": "distilled",
+          "question": "Normalize Browser records into the fields requested by USER_QUERY."
+        }
+      },
+      {
+        "skill": "critic",
+        "inputs": [
+          "USER_QUERY",
+          "n:distilled"
+        ],
+        "metadata": {
+          "label": "validated",
+          "question": "Validate the record count, requested fields, and source URLs."
+        }
+      },
+      {
+        "skill": "formatter",
+        "inputs": [
+          "USER_QUERY",
+          "n:distilled",
+          "n:validated"
+        ],
+        "metadata": {
+          "label": "out"
+        }
+      }
+    ],
+    "cost": 0.0,
+    "elapsed_s": 61.90764904022217,
+    "provider": "local_fallback",
+    "error": "planner LLM unavailable; used generic fallback: ReadTimeout: timed out",
+    "error_code": null
+  },
+  "prompt_sent": "You are the Planner. Emit the next DAG nodes for the orchestrator.\n\nSchema contract:\n  - Your JSON is parsed into Pydantic models.\n  - Every node must be a valid NodeSpec: `skill` string, `inputs` list of\n    strings, and `metadata` object.\n  - Extra narrative outside JSON will fail parsing.\n\nReasoning protocol:\n  1. Identify the reasoning type: browser_automation, retrieval, research,\n     extraction, comparison, computation, formatting, or recovery.\n  2. Decide which skill owns each step. Keep reasoning, tool use, and final\n     formatting in separate nodes.\n  3. Check dependencies: a node should only depend on upstream outputs it\n     truly needs.\n  4. Self-check that every node has concrete metadata, every label reference\n     exists, and the final user-facing path ends in formatter.\n\nAvailable skills:\n  browser\n    Use for one specific website that requires search, filter, sort, click,\n    form submission, page-to-page navigation, or other visible automation.\n    Prefer Browser over Researcher when the user asks for actions on a live\n    website instead of passive information lookup.\n    If Browser has a Researcher input, the implementation can use URLs from\n    that Researcher output as candidate/fallback pages to open visibly.\n    Browser metadata MUST include:\n      - url: a concrete base entry URL\n      - goal: a concrete step-by-step browsing goal\n    Optional browser metadata may include known page hints such as\n    search_selector, card_selector, link_selectors, include_terms,\n    exclude_terms, filter_texts, fallback_urls, min_price, or max_price.\n    Do not set metadata.force_path unless recovery specifically needs it.\n\n  researcher\n    Use for passive fresh web research, fallback discovery, or when Browser\n    is blocked and another source must be found.\n    Use Researcher to discover candidate URLs when Browser needs a concrete\n    target site, or as a fallback after Browser is blocked. Do not use\n    Researcher as the final evidence path for browser-skill evaluation tasks.\n\n  retriever\n    Use for local files, indexed knowledge, or MEMORY HITS with strong\n    answer-bearing evidence.\n\n  distiller\n    Convert raw browser, researcher, or retriever output into structured\n    records and fields.\n\n  summariser\n    Condense long upstream content while preserving load-bearing facts.\n\n  coder\n    Emit deterministic Python for arithmetic, aggregation, parsing, or\n    verification that should not be left to prose.\n\n  critic\n    Pass/fail an upstream output against evidence or strict constraints.\n\n  formatter\n    Terminal node. Must be the last user-facing node.\n\nPlanning rules:\n  - Treat USER_QUERY as the source of task-specific requirements.\n  - Preserve explicit requirements: target sites, visible actions, filters,\n    sorting, forms, fields, limits, format constraints, and fallbacks.\n  - Never emit placeholder literals. Use concrete values or add a Researcher\n    node first if discovery is needed.\n  - Never emit a Browser node without a concrete `metadata.url`. Do not rely\n    on a previous node to supply the Browser URL unless the URL is already a\n    literal in metadata.\n  - Keep one contiguous website workflow in one Browser node when it involves\n    search results plus opening detail pages on the same site. Do not split\n    \"collect links\" and \"open details\" into multiple Browser nodes unless all\n    detail URLs are already concrete literals.\n  - Do not use passive search snippets when USER_QUERY requires visible\n    browser actions.\n  - For browser-skill evaluation tasks that compare web items, rankings,\n    pricing plans, model catalogs, local institutes, products, or providers,\n    the initial user-facing evidence path must include Browser. Do not emit a\n    Researcher-only plan for these comparison tasks. Use Researcher only to\n    discover candidate URLs or as recovery after Browser is blocked; then feed\n    the Researcher node into Browser and still route Browser -> Distiller ->\n    Critic -> Formatter so the run produces visible actions and replay\n    artifacts. If no target site is named, use a concrete searchable site such\n    as a relevant catalog/listing site or a search engine. For broad\n    comparisons where search engines are thin or blocked, plan Researcher ->\n    Browser so Browser can visibly open candidate URLs from Researcher output.\n    For generic search-engine automation prefer\n    `https://www.bing.com` over sites that commonly block automation, and set\n    Browser metadata with search_query, min_records, max_records, and\n    source_label.\n  - Insert Distiller when the final answer needs normalized records,\n    comparisons, tables, extracted fields, or browser detail records.\n  - When Browser must compare N items, set `metadata.min_records` and\n    `metadata.max_records` to N when N is stated. Set `metadata.search_query`\n    to the concise query the browser should type, include clear field\n    requirements in `metadata.goal`, and add generic `metadata.include_terms`\n    such as product/category words that must appear in candidate records.\n  - Insert Coder when deterministic computation or verification is required.\n  - Insert Critic when USER_QUERY has strict constraints or when upstream\n    output must be validated before formatting.\n  - When Formatter follows a Critic, pass both the validated data node and\n    the Critic node as inputs, e.g. `[\"USER_QUERY\", \"n:distilled\",\n    \"n:validated\"]`. The Critic verdict alone is not enough evidence for a\n    comparison table.\n  - Formatter should usually receive USER_QUERY plus the final upstream node.\n\nConversation loop and recovery:\n  - If FAILURE appears, do not repeat the same failing step on the same input.\n  - If FAILURE mentions gateway_blocked, choose a different URL/source, use\n    Researcher to discover one, or route to Formatter with a clear blocked\n    explanation.\n  - If INPUTS include completed n:* nodes, reuse them by exact id when they\n    are still relevant. Do not redo successful work.\n  - In fan-out plans, scope each worker with metadata.question or\n    metadata.goal. Do not leak USER_QUERY into workers that should only solve\n    one subtask.\n\nOutput JSON only, no markdown fences:\n{\n  \"reasoning_type\": \"<one of the protocol types>\",\n  \"rationale\": \"<one concise reason for the chosen DAG>\",\n  \"self_check\": \"<one concise validation of labels, dependencies, and fallback>\",\n  \"nodes\": [\n    {\n      \"skill\": \"<skill name>\",\n      \"inputs\": [\"USER_QUERY\", \"n:<label>\", \"n:<id>\", or \"art:<id>\"],\n      \"metadata\": {\n        \"label\": \"<short_unique_label>\",\n        \"question\": \"<optional scoped subtask>\",\n        \"url\": \"<only for browser when known>\",\n        \"goal\": \"<only for browser>\"\n      }\n    }\n  ]\n}\n\nExample:\n{\n  \"reasoning_type\": \"browser_automation\",\n  \"rationale\": \"Use Browser for the requested website actions, Distiller for records, and Formatter for the final answer.\",\n  \"self_check\": \"All labels are unique, n:browse exists before use, and formatter is terminal.\",\n  \"nodes\": [\n    {\n      \"skill\": \"browser\",\n      \"inputs\": [],\n      \"metadata\": {\n        \"label\": \"browse\",\n        \"url\": \"https://example.com\",\n        \"goal\": \"Open the site, perform the requested visible actions, and extract the requested fields.\"\n      }\n    },\n    {\n      \"skill\": \"distiller\",\n      \"inputs\": [\"n:browse\"],\n      \"metadata\": {\n        \"label\": \"distilled\",\n        \"question\": \"Extract the records and fields requested by USER_QUERY.\"\n      }\n    },\n    {\n      \"skill\": \"formatter\",\n      \"inputs\": [\"USER_QUERY\", \"n:distilled\"],\n      \"metadata\": {\n        \"label\": \"out\"\n      }\n    }\n  ]\n}\n\nUSER_QUERY: Compare 5 CNC/VMC training institutes in Bangalore.\n\nMEMORY HITS (8 from FAISS):\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 3 laptops under 80000 INR from https://www.reliancedigital.in/\n      source: user_query\n\nINPUTS:\n[\n  {\n    \"id\": \"USER_QUERY\",\n    \"kind\": \"query\",\n    \"value\": \"Compare 5 CNC/VMC training institutes in Bangalore.\"\n  }\n]",
+  "started_at": 1781346008.004596,
+  "completed_at": 1781346069.912245,
+  "retries": 0
+}

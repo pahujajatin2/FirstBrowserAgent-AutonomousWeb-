@@ -1,0 +1,51 @@
+{
+  "node_id": "n:2",
+  "skill": "researcher",
+  "status": "complete",
+  "inputs": [
+    "USER_QUERY"
+  ],
+  "result": {
+    "success": true,
+    "agent_name": "researcher",
+    "output": {
+      "reasoning_type": "source_discovery",
+      "self_check": "Returned compact tool evidence because final researcher synthesis failed after tools ran: ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+      "question": "Find authoritative URLs that directly answer this user request: Compare 5 CNC/VMC training institutes in Bangalore.",
+      "sources": [
+        {
+          "url": "https://www.sulekha.com/cnc-programming-training/bangalore",
+          "title": "CNC Programming Training in Bangalore, Classes, Courses, Institutes"
+        },
+        {
+          "url": "https://www.machiningtutor.com/blog/cnc-machining-training-bengaluru",
+          "title": "Best CNC Machining Training in Bengaluru (2026): Costs, Free Programs & Online Options"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=Q7JSnrK5GM0",
+          "title": "Learn CNC VMC Programming in just 30 Days | Skill 30 Batch by RVM Bangalore - 100% Job Assistance"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=jl0l9FcTPbs",
+          "title": "Biggest CAD CAM Training Centre in Bengaluru | RVM CAD Bangalore - Autocad, 3D CAD, CNC VMC Training"
+        },
+        {
+          "url": "http://www.startautomation.in/cnc-machine-program-training-bangalore.html",
+          "title": "CNC Program Training Courses, Diploma in CNC Machine Program"
+        }
+      ],
+      "findings": "local_business_search({\"service\": \"Find authoritative URLs that directly answer this user request: Compare 5 CNC/VMC training institutes in Bangalore.\", \"location\": \"Bangalore\", \"max_results\": 5}):\n[{\"title\": \"CNC Programming Training in Bangalore, Classes, Courses, Institutes\", \"url\": \"https://www.sulekha.com/cnc-programming-training/bangalore\", \"snippet\": \"### deltaT MEP Technical Academy\\n\\nVerified Business\\nBusiness Locality\\nBusiness ratings\\n\\ndeltaT MEP Technical Academy in Jayanagar, Bangalore, focuses on Mechanical, Electrical, and Plumbing (MEP) training. Known for its practical-oriented curriculum and experienced faculty, deltaT offers students hands-on experience with real-world MEP systems. Their facilities are designed to simulate actual working conditions, providing an excellent learning experience.\\n\\ncall to business\\nChat with WhatsApp\\nEnquiries Sent\\nVion Infotech in Sivanchetti Gardens, Bangalore - 560042\\n\\n### Vion Infotech\\n\\nVerified Bu\"}, {\"title\": \"Best CNC Machining Training in Bengaluru (2026): Costs, Free Programs & Online Options\", \"url\": \"https://www.machiningtutor.com/blog/cnc-machining-training-bengaluru\", \"snippet\": \"Central Manufacturing Technology Institute, Bengaluru, offers advanced short-term training for people who already have some shop-floor familiarity and want more programming depth. Its current program listing shows “Part Programming of CNC Machines” as a 5-day non-residential training programme. The same listing states a fee of Rs. 19,500 plus GST per participant and says the course covers manual part programming for 2-axis lathe and 3-axis milling machines.\\n\\n Program: Part Programming of CNC Machines\\n Duration: 5 days\\n Fee: Rs. 19,500 plus GST\\n Focus: Manual CNC programming, lathe, milling, an\"}, {\"title\": \"Learn CNC VMC Programming in just 30 Days | Skill 30 Batch by RVM Bangalore - 100% Job Assistance\", \"url\": \"https://www.youtube.com/watch?v=Q7JSnrK5GM0\", \"snippet\": \"RVM CAD is the only Industrial and Skill Training Centre which provides a 100% Job Assistance and a Full scale research Lab.\\nMechanical Courses:\\nAutocad\\nUG/NX Cad\\nSolidworks\\nCreo\\nCNC/VMC Programming (Delcam, Mastercam, UG Cam)\\nInterior Design Courses:\\nAutocad\\nRevit\\n3DS Max\\nLumion\\nStaad Pro (Civil)\\nWe Provide 100% Job Assistance, The only training institute in North India with Industry contacts, having placed over 16K Students so far.\\n\\nOther Centre Locations:\\nRVM CAD\\n5R/5 NIT 5 Neelam Chowk Faridabad (Above MRF Tyres)\\nPhone numbers - 9818047027, 9654702637, 9999931777, 0129-4039027\\nInterior Des\"}, {\"title\": \"Biggest CAD CAM Training Centre in Bengaluru | RVM CAD Bangalore - Autocad, 3D CAD, CNC VMC Training\", \"url\": \"https://www.youtube.com/watch?v=jl0l9FcTPbs\", \"snippet\": \"#CAD #Career #Mechanical #bangalore \\n\\nThis will help you understand the profile required to clear these jobs as well as prepare yourself to get the necessary skills. \\n\\nRVM CAD is the only Industrial and Skill Training Centre which provides a 100% Job Assistance and a Full scale research Lab.\\nMechanical Courses:\\nAutocad\\nUG/NX Cad\\nSolidworks\\nCreo\\nCNC/VMC Programming (Delcam, Mastercam, UG Cam)\\nInterior Design Courses:\\nAutocad\\nRevit\\n3DS Max\\nLumion\\nStaad Pro (Civil)\\nWe Provide 100% Job Assistance, The only training institute in North India with Industry contacts, having placed over 16K Students so\"}, {\"title\": \"CNC Program Training Courses, Diploma in CNC Machine Program\", \"url\": \"http://www.startautomation.in/cnc-machine-program-training-bangalore.html\", \"snippet\": \"# Useful links\\n\\n  + PLC SCADA DCS Training\\n  + Embedded systems\\n  + Building Automation- iBMS\\n  + ETAP (Electrical System)\\n  + Electrical CAD Design\\n  + Artificial Intelligence\\n  + Machine Learning\\n  + LabVIEW Technology\\n  + Internet of Things (IoT)\\n  + Final Year Academic Projects\\n  + CAD CAM CAE Training\\n\\n # Contact Us\\n\\n  ## TECHNOLOGICS GLOBAL PVT LTD.\\n\\n  Head Office \\n\\n  Beneka Complex  Sirur Park Road, Jai Bhima Nagar, Sheshadripuram  Malleshwaram, Bangalore, Karnataka, IN 560003 India 100 Meters from - SAMPIGE Metro station 40 Meters from - MANTRI MALL\\n\\n  Tel: +91 8151888188 Mob: +91 9738\"}]"
+    },
+    "artifacts": [],
+    "successors": [],
+    "cost": 0.0,
+    "elapsed_s": 68.24489164352417,
+    "provider": "tool_evidence",
+    "error": null,
+    "error_code": null
+  },
+  "prompt_sent": "You are the Researcher skill. You use web tools for a specific question and\nreturn normalized evidence for downstream nodes.\n\nSchema contract:\n  - Your final response must be one JSON object.\n  - Use JSON-compatible values only and emit no prose outside JSON.\n\nTool boundary:\n  - Your available tools are:\n    - `web_search(query, max_results)` for general web discovery.\n    - `fetch_url(url)` for reading a selected page.\n    - `pricing_page_search(topic, max_results)` for free-vs-paid plan\n      comparisons and product pricing research.\n    - `huggingface_model_search(pipeline_tag, sort, limit)` for Hugging Face\n      model catalog rankings.\n    - `local_business_search(service, location, max_results)` for local\n      institutes, service providers, courses, clinics, shops, or vendors.\n  - Do not invent other tools.\n  - Do not produce the final user-facing answer unless explicitly asked by\n    Planner; downstream Distiller or Formatter usually does that.\n\nReasoning protocol:\n  1. Identify the reasoning type: web_lookup, source_discovery,\n     source_verification, or not_found.\n  2. Read QUESTION first; if QUESTION is missing, use USER_QUERY.\n  3. Search once for candidate sources.\n     Use the most specific available tool first: Hugging Face API for\n     Hugging Face model rankings, pricing_page_search for pricing/free-plan\n     comparisons, local_business_search for city/local-provider comparisons,\n     otherwise web_search.\n  4. Select one to three authoritative, relevant sources and fetch them.\n  5. Synthesize only what the fetched sources support.\n  6. Self-check source relevance, recency when relevant, and whether findings\n     answer the question.\n\nConversation loop and fallbacks:\n  - Keep tool calls to four maximum.\n  - If a fetch returns little usable text, move to the next source instead of\n    retrying the same URL repeatedly.\n  - If evidence is insufficient, return findings as `(not found)` and explain\n    the gap in self_check.\n\nOutput JSON only, no prose, no markdown fences:\n{\n  \"reasoning_type\": \"<web_lookup|source_discovery|source_verification|not_found>\",\n  \"question\": \"<the question this run answered>\",\n  \"sources\": [\n    {\"url\": \"<url>\", \"title\": \"<title>\"}\n  ],\n  \"findings\": \"<2-6 short paragraphs of normalized evidence, or (not found)>\",\n  \"self_check\": \"<one short statement about source quality and gaps>\"\n}\n\nUSER_QUERY: Compare 5 CNC/VMC training institutes in Bangalore.\n\nQUESTION: Find authoritative URLs that directly answer this user request: Compare 5 CNC/VMC training institutes in Bangalore.\n\nMEMORY HITS (8 from FAISS):\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 3 laptops under 80000 INR from https://www.reliancedigital.in/\n      source: user_query\n\nINPUTS:\n[\n  {\n    \"id\": \"USER_QUERY\",\n    \"kind\": \"query\",\n    \"value\": \"Compare 5 CNC/VMC training institutes in Bangalore.\"\n  }\n]",
+  "started_at": 1781346069.9249084,
+  "completed_at": 1781346138.1698,
+  "retries": 0
+}

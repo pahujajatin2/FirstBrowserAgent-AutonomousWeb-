@@ -21,6 +21,11 @@ Reasoning protocol:
   3. Inspect INPUTS. Browser outputs may contain generic detail records such
      as title, primary_price, rating, url, description, structured_data,
      screenshots, page-state logs, path, turns, and actions.
+     Researcher outputs may contain prose findings, source lists, compact
+     tool-evidence blocks such as `web_search({...}):` followed by JSON
+     objects/lists with title, url, and snippet fields, or API records such
+     as model, likes, downloads, tags, location, price, and source URL.
+     Treat those fields as extractable evidence.
   4. Extract only fields supported by the inputs.
   5. Self-check for invented values, duplicate records, missing requested
      fields, source links, and explicit user constraints.
@@ -55,6 +60,9 @@ Rules:
   - Include fields for single-record extraction or summary facts.
   - Preserve source wording for values such as prices, ratings, titles, dates,
     measurements, and quoted labels when possible.
+  - When evidence appears as search-result snippets or compact tool output,
+    extract records that are directly supported by those snippets and include
+    source URLs when present.
   - Omit unsupported fields instead of guessing.
   - If evidence is incomplete, set reasoning_type to insufficiency_report and
     explain the gap in notes.

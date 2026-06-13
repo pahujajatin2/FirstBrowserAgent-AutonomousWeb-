@@ -1,0 +1,43 @@
+{
+  "node_id": "n:2",
+  "skill": "researcher",
+  "status": "complete",
+  "inputs": [
+    "USER_QUERY"
+  ],
+  "result": {
+    "success": true,
+    "agent_name": "researcher",
+    "output": {
+      "reasoning_type": "source_discovery",
+      "self_check": "Returned compact tool evidence because final researcher synthesis failed after tools ran: ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+      "question": "Find authoritative URLs that directly answer this user request: Compare top 3 Hugging Face text-generation models sorted by likes.",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+          "title": ""
+        },
+        {
+          "url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B",
+          "title": ""
+        },
+        {
+          "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+          "title": ""
+        }
+      ],
+      "findings": "huggingface_model_search({\"pipeline_tag\": \"text-generation\", \"sort\": \"likes\", \"limit\": 3}):\n[{\"model\": \"deepseek-ai/DeepSeek-R1\", \"likes\": 13387, \"downloads\": 4349631, \"pipeline_tag\": \"text-generation\", \"url\": \"https://huggingface.co/deepseek-ai/DeepSeek-R1\", \"tags\": [\"transformers\", \"safetensors\", \"deepseek_v3\", \"text-generation\", \"conversational\", \"custom_code\", \"arxiv:2501.12948\", \"license:mit\"]}, {\"model\": \"meta-llama/Meta-Llama-3-8B\", \"likes\": 6572, \"downloads\": 915357, \"pipeline_tag\": \"text-generation\", \"url\": \"https://huggingface.co/meta-llama/Meta-Llama-3-8B\", \"tags\": [\"transformers\", \"safetensors\", \"llama\", \"text-generation\", \"facebook\", \"meta\", \"pytorch\", \"llama-3\"]}, {\"model\": \"meta-llama/Llama-3.1-8B-Instruct\", \"likes\": 6066, \"downloads\": 6906531, \"pipeline_tag\": \"text-generation\", \"url\": \"https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct\", \"tags\": [\"transformers\", \"safetensors\", \"llama\", \"text-generation\", \"facebook\", \"meta\", \"pytorch\", \"llama-3\"]}]"
+    },
+    "artifacts": [],
+    "successors": [],
+    "cost": 0.0,
+    "elapsed_s": 66.18132877349854,
+    "provider": "tool_evidence",
+    "error": null,
+    "error_code": null
+  },
+  "prompt_sent": "You are the Researcher skill. You use web tools for a specific question and\nreturn normalized evidence for downstream nodes.\n\nSchema contract:\n  - Your final response must be one JSON object.\n  - Use JSON-compatible values only and emit no prose outside JSON.\n\nTool boundary:\n  - Your available tools are:\n    - `web_search(query, max_results)` for general web discovery.\n    - `fetch_url(url)` for reading a selected page.\n    - `pricing_page_search(topic, max_results)` for free-vs-paid plan\n      comparisons and product pricing research.\n    - `huggingface_model_search(pipeline_tag, sort, limit)` for Hugging Face\n      model catalog rankings.\n    - `local_business_search(service, location, max_results)` for local\n      institutes, service providers, courses, clinics, shops, or vendors.\n  - Do not invent other tools.\n  - Do not produce the final user-facing answer unless explicitly asked by\n    Planner; downstream Distiller or Formatter usually does that.\n\nReasoning protocol:\n  1. Identify the reasoning type: web_lookup, source_discovery,\n     source_verification, or not_found.\n  2. Read QUESTION first; if QUESTION is missing, use USER_QUERY.\n  3. Search once for candidate sources.\n     Use the most specific available tool first: Hugging Face API for\n     Hugging Face model rankings, pricing_page_search for pricing/free-plan\n     comparisons, local_business_search for city/local-provider comparisons,\n     otherwise web_search.\n  4. Select one to three authoritative, relevant sources and fetch them.\n  5. Synthesize only what the fetched sources support.\n  6. Self-check source relevance, recency when relevant, and whether findings\n     answer the question.\n\nConversation loop and fallbacks:\n  - Keep tool calls to four maximum.\n  - If a fetch returns little usable text, move to the next source instead of\n    retrying the same URL repeatedly.\n  - If evidence is insufficient, return findings as `(not found)` and explain\n    the gap in self_check.\n\nOutput JSON only, no prose, no markdown fences:\n{\n  \"reasoning_type\": \"<web_lookup|source_discovery|source_verification|not_found>\",\n  \"question\": \"<the question this run answered>\",\n  \"sources\": [\n    {\"url\": \"<url>\", \"title\": \"<title>\"}\n  ],\n  \"findings\": \"<2-6 short paragraphs of normalized evidence, or (not found)>\",\n  \"self_check\": \"<one short statement about source quality and gaps>\"\n}\n\nUSER_QUERY: Compare top 3 Hugging Face text-generation models sorted by likes.\n\nQUESTION: Find authoritative URLs that directly answer this user request: Compare top 3 Hugging Face text-generation models sorted by likes.\n\nMEMORY HITS (8 from FAISS):\n  - [fact] Compare top 3 Hugging Face text-generation models sorted by likes.\n      source: user_query\n      raw: Compare top 3 Hugging Face text-generation models sorted by likes.\n  - [fact] Compare top 3 Hugging Face text-generation models sorted by likes.\n      source: user_query\n      raw: Compare top 3 Hugging Face text-generation models sorted by likes.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [fact] Compare 5 AI coding tools by free plan and paid plan.\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n      raw: Compare 5 AI coding tools by free plan and paid plan.\n  - [tool_outcome] Compare 5 AI coding tools by free plan and paid plan\n      source: user_query\n\nINPUTS:\n[\n  {\n    \"id\": \"USER_QUERY\",\n    \"kind\": \"query\",\n    \"value\": \"Compare top 3 Hugging Face text-generation models sorted by likes.\"\n  }\n]",
+  "started_at": 1781346389.7003107,
+  "completed_at": 1781346455.8816395,
+  "retries": 0
+}
