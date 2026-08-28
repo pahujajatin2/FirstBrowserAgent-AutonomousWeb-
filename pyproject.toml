@@ -39,3 +39,12 @@ dev = [
 
 [tool.uv]
 managed = true
+
+[tool.pytest.ini_options]
+# Without this, tests/*.py only import top-level modules (persistence, flow,
+# recovery, browser) by accident: pytest happens to insert the repo root onto
+# sys.path as a side effect of collecting the root-level test_mcp_server.py
+# first. Excluding that file (e.g. `pytest --ignore=test_mcp_server.py`, needed
+# because it's a live stdio integration test, not part of the automated suite)
+# removes that accidental insertion and breaks every import in tests/.
+pythonpath = ["."]
