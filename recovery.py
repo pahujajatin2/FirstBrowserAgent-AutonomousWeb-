@@ -77,7 +77,7 @@ def plan_recovery(
         )
     if reason == "validation_error":
         return RecoveryDecision(
-            action="skip", reason=reason,
+            action="replan", reason=reason,
             note="validation error (malformed NodeSpec); fix the prompt, not the run",
         )
     if failed_skill == "planner":
